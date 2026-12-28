@@ -93,12 +93,20 @@ def kge(obs: np.ndarray, sim: np.ndarray) -> float:
     return 1 - np.sqrt((r - 1) ** 2 + (a - 1) ** 2 + (b - 1) ** 2)
 
 
-def evaluar_run(pipe, Z, run: int, verbose: bool = True) -> dict:
+def evaluar_run(pipe, Z, run: int, verbose: bool = True,
+                w_fin: int | None = None) -> dict:
     """Compara un run: devuelve objetivos, KGE por familia y reparto por fuente."""
     surr = pipe.surrogate
     rid = np.asarray(Z["run_ids"][:]).astype(int)
     k = int(np.where(rid == run)[0][0])
     X_raw, Y_raw = np.nan_to_num(Z["X"][k]), np.nan_to_num(Z["Y"][k])
+    # Ventana cerrada antes del fin de la serie. Se recorta AQUI, sobre los
+    # crudos, para que todo lo que viene despues —objetivos, KGE, reparto— use
+    # la misma ventana sin tener que pasarla por separado. Necesario para las
+    # corridas de una sola accion, que operan 2027-2050 y se apagan despues:
+    # incluir el tramo posterior mezclaria dos regimenes.
+    if w_fin is not None:
+        X_raw, Y_raw = X_raw[:w_fin], Y_raw[:w_fin]
     fn_raw, tn_raw = list(Z.attrs["feature_names"]), list(Z.attrs["target_names"])
     if verbose:
         print(f"run {run}: X{X_raw.shape}  Y{Y_raw.shape}")

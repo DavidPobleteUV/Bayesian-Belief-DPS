@@ -38,7 +38,47 @@ PRETTY = {
     "J51_mean_town_fail":  ("Sem. falla/pueblo", 1),
     "J52_worst_year_frac": ("Peor año", 1),
     "J6_coastal_salinity": ("Salinidad", 1),
+    # J7 se optimiza/reporta NEGADO como J1 y J3: mas jornadas es mejor. Sin
+    # esta entrada el `.get(o, (o, 1))` de abajo le pone signo +1 y la tabla de
+    # rangos mostraria el empleo al reves.
+    "J7_agri_labor":       ("Trabajo agricola", -1),
 }
+PRETTY_EN = {
+    "J1_gw_storage":       ("GW storage", -1),
+    "J2_unmet_ap":         ("Unmet demand", 1),
+    "J3_agri_value":       ("Crop value", -1),
+    "J4_supply_cost":      ("Supply cost J4", 1),
+    "J5_weeks_failure":    ("Weeks in failure", 1),
+    "J51_mean_town_fail":  ("Weeks fail./town", 1),
+    "J52_worst_year_frac": ("Worst year", 1),
+    "J6_coastal_salinity": ("Salinity", 1),
+    "J7_agri_labor":       ("Farm labour", -1),
+}
+NL = chr(10)
+TX_PAR = {
+    "es": {"max": NL + "(maximizar)", "min": NL + "(minimizar)",
+           "peor": "peor", "mejor": "MEJOR",
+           "tit": "Frente robusto combinado - {n} politicas de {s} semillas" + NL +
+                  "el borde SUPERIOR es siempre el mejor valor del frente",
+           "cb": "Costo J4 (oscuro = mas barato)",
+           "menor": "  (menor es mejor →)",
+           "tit2": "Trade-off mas definido: {a} vs {b}  ({n} de {t} politicas "
+                   "no dominadas en este plano)",
+           "nube": "resto del frente (dominado en este plano)",
+           "fr2d": "frente 2D"},
+    "en": {"max": NL + "(maximize)", "min": NL + "(minimize)",
+           "peor": "worst", "mejor": "BEST",
+           "tit": "Combined robust front - {n} policies from {s} seeds" + NL +
+                  "the UPPER edge is always the front's best value",
+           "cb": "Supply cost J4 (darker = cheaper)",
+           "menor": "  (lower is better →)",
+           "tit2": "Sharpest trade-off: {a} vs {b}  ({n} of {t} policies "
+                   "non-dominated in this plane)",
+           "nube": "rest of the front (dominated in this plane)",
+           "fr2d": "2-D frontier"},
+}
+
+
 # Corridas viejas no guardaban los nombres: se deducen de cuántos objetivos hay.
 LEGACY = {
     6: ["J1_gw_storage", "J2_unmet_ap", "J3_agri_value", "J4_supply_cost",
@@ -114,10 +154,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dir", type=Path)
     ap.add_argument("--fig", type=Path, default=None, help="PNG del frente")
+    ap.add_argument("--lang", choices=("es", "en"), default="es")
     a = ap.parse_args()
 
     seeds, F, V, A, el, names, opt, diag = load(a.dir)
-    spec = [PRETTY.get(o, (o, 1)) for o in opt]
+    spec = [(PRETTY if a.lang == "es" else PRETTY_EN).get(o, (o, 1)) for o in opt]
 
     print(f"optimizados ({len(opt)}): {', '.join(opt)}")
     if diag:
@@ -184,11 +225,12 @@ def main():
         print("  -> reportar la UNION de las semillas, no una sola")
 
     if a.fig:
-        _figure(allF[ref_idx], spec, owner[ref_idx], seeds, a.fig)
+        _figure(allF[ref_idx], spec, owner[ref_idx], seeds, a.fig, a.lang)
         print(f"\nfigura: {a.fig}")
 
 
-def _figure(P, spec, owner, seeds, out: Path):
+def _figure(P, spec, owner, seeds, out: Path, lang: str = "es"):
+    T = TX_PAR[lang]
     """Coordenadas paralelas con lo DESEABLE siempre arriba.
 
     Cada objetivo se muestra en sus unidades naturales (J1 y J3 vienen negados
@@ -218,7 +260,8 @@ def _figure(P, spec, owner, seeds, out: Path):
             Vn[:, k] = (mx[k] - V[:, k]) / rng[k]      # min arriba
             mejor[k], peor[k] = mn[k], mx[k]
 
-    ci = labels.index("Costo J4") if "Costo J4" in labels else 0
+    ci = next((i for i, n in enumerate(labels)
+               if n in ("Costo J4", "Supply cost J4")), 0)
 
     fig, (ax, ax2) = plt.subplots(2, 1, figsize=(14, 10),
                                   gridspec_kw={"height_ratios": [1.25, 1]})
@@ -231,10 +274,10 @@ def _figure(P, spec, owner, seeds, out: Path):
                 alpha=0.35, lw=1.0)
 
     ax.set_xticks(range(len(labels)))
-    ax.set_xticklabels([n + ("\n(maximizar)" if b else "\n(minimizar)")
+    ax.set_xticklabels([n + (T["max"] if b else T["min"])
                         for n, b in zip(labels, mas_es_mejor)], fontsize=9)
     ax.set_yticks([0, 1])
-    ax.set_yticklabels(["peor", "MEJOR"], fontsize=9)
+    ax.set_yticklabels([T["peor"], T["mejor"]], fontsize=9)
     for x in range(len(labels)):
         ax.axvline(x, color="0.8", lw=0.8, zorder=0)
         ax.text(x, 1.05, f"{mejor[x]:,.4g}", ha="center", fontsize=8,
@@ -243,22 +286,53 @@ def _figure(P, spec, owner, seeds, out: Path):
     ax.axhline(1.0, color="#1a6b1a", lw=0.8, ls=":", alpha=0.6)
     ax.axhline(0.0, color="#8b1a1a", lw=0.8, ls=":", alpha=0.6)
     ax.set_ylim(-0.16, 1.12)
-    ax.set_title(f"Frente robusto combinado — {len(P)} políticas de {len(seeds)} "
-                 f"semillas\nel borde SUPERIOR es siempre el mejor valor del frente",
-                 pad=26, fontsize=12)
+    ax.set_title(T["tit"].format(n=len(P), s=len(seeds)), pad=26, fontsize=12)
     fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap="viridis_r"), ax=ax,
-                 label="Costo J4 (oscuro = mas barato)", pad=0.01)
+                 label=T["cb"], pad=0.01)
 
-    di = labels.index("Deficit AP") if "Deficit AP" in labels else (
-        labels.index("Déficit AP") if "Déficit AP" in labels else min(1, len(labels)-1))
-    k = next((j for j in range(len(labels)) if j not in (ci, di)), 0)
-    sc = ax2.scatter(V[:, ci], V[:, di], c=V[:, k], cmap="plasma", s=26,
-                     edgecolor="k", linewidth=0.25)
-    ax2.set_xlabel(labels[ci] + "  (menor es mejor →)")
-    ax2.set_ylabel(labels[di] + "  (menor es mejor →)")
-    ax2.invert_xaxis(); ax2.invert_yaxis()      # lo mejor hacia arriba-derecha
-    ax2.set_title("Trade-off dominante: costo vs deficit  "
-                  "(arriba-derecha = mejor en ambos)")
+    # Que par se grafica NO se fija de antemano: se elige el plano donde el
+    # frente es realmente un frente. Con 5 objetivos, una proyeccion 2D solo se
+    # ve como curva si ese par domina el compromiso; en iter02 el par
+    # costo-deficit deja apenas 8 de 500 politicas no dominadas —es una nube— y
+    # el par valor agricola vs servicio deja 50. Graficar el primero sugiere que
+    # el frente esta mal resuelto cuando lo que pasa es que el compromiso vive
+    # en otro plano.
+    def _nd2(x, y):
+        P = np.column_stack([x, y])
+        return np.array([i for i in range(len(P))
+                         if not np.any(np.all(P <= P[i], 1) & np.any(P < P[i], 1))])
+
+    # Se trabaja en "menor es mejor" para todos los ejes.
+    Vmin = np.column_stack([-V[:, j] if mas_es_mejor[j] else V[:, j]
+                            for j in range(len(labels))])
+    mejor_par, mejor_k = None, -1
+    for i in range(len(labels)):
+        for j in range(i + 1, len(labels)):
+            n = len(_nd2(Vmin[:, i], Vmin[:, j]))
+            if n > mejor_k:
+                mejor_k, mejor_par = n, (i, j)
+    ci2, di2 = mejor_par
+    fr = _nd2(Vmin[:, ci2], Vmin[:, di2])
+    fr = fr[np.argsort(Vmin[fr, ci2])]
+    k = next((j for j in range(len(labels)) if j not in (ci2, di2)), 0)
+
+    ax2.scatter(V[:, ci2], V[:, di2], s=16, color="#c9d2d9", zorder=1,
+                label=T["nube"])
+    ax2.plot(V[fr, ci2], V[fr, di2], "-", color="#1a1a1a", lw=1.2, zorder=2,
+             alpha=.8, label=T["fr2d"])
+    sc = ax2.scatter(V[fr, ci2], V[fr, di2], c=V[fr, k], cmap="plasma", s=58,
+                     edgecolor="k", linewidth=0.4, zorder=3)
+    flecha = (lambda j: "  (" + ("mayor" if lang == "es" else "higher")
+              + " →)" if mas_es_mejor[j] else T["menor"])
+    ax2.set_xlabel(labels[ci2] + flecha(ci2))
+    ax2.set_ylabel(labels[di2] + flecha(di2))
+    if not mas_es_mejor[ci2]:
+        ax2.invert_xaxis()
+    if not mas_es_mejor[di2]:
+        ax2.invert_yaxis()
+    ax2.set_title(T["tit2"].format(a=labels[ci2], b=labels[di2],
+                                   n=len(fr), t=len(P)))
+    ax2.legend(fontsize=8, frameon=False, loc="lower left")
     ax2.grid(alpha=0.3)
     fig.colorbar(sc, ax=ax2, label=labels[k])
     fig.savefig(out, dpi=150, bbox_inches="tight")

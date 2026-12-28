@@ -1,0 +1,24 @@
+figura: results\figuras\C2_pathways_iter02.png
+
+SPI-24 medio por clima (orden del panel derecho):
+  clim0          -1.47
+  clim45         -0.90
+  verificacion   -0.76
+  clim9          -0.44
+  clim18         -0.27
+  clim54         +0.22
+
+anio mediano de disparo por clima (y % de pares que activan):
+  clima            Desalacion    Pozo nuevo    Desalacion    Acuerdo de 
+  clim0             2028 (99%)   2027 (100%)    2027 (70%)    2030 (72%)
+  clim45            2027 (99%)   2027 (100%)    2032 (52%)    2028 (77%)
+  verificacion     2027 (100%)   2027 (100%)    2037 (71%)    2028 (85%)
+  clim9            2028 (100%)   2027 (100%)    2027 (69%)    2034 (85%)
+  clim18           2027 (100%)   2027 (100%)    2039 (44%)    2028 (85%)
+  clim54            2027 (99%)   2027 (100%)    2030 (17%)    2027 (84%)
+
+anio mediano de disparo y rango entre climas:
+  Desalacion completa        2027  activa en 99 % de los pares  rango entre climas 2027-2028 (1 anios)
+  Pozo nuevo a 5 km          2027  activa en 100 % de los pares  rango entre climas 2027-2027 (0 anios)
+  Desalacion costera         2028  activa en 53 % de los pares  rango entre climas 2027-2039 (12 anios)
+  Acuerdo de transferencia   2028  activa en 81 % de los pares  rango entre climas 2027-2034 (7 anios)

@@ -1,0 +1,60 @@
+
+==============================================================================
+act_desalacion_costera  -  scenario discovery sobre la ventana de decision
+==============================================================================
+  ajuste 115694 anios-decision (2.7 % disparos), prueba 56435 (3.0 %)
+
+  GRADIENT BOOSTED TREES (fuera de muestra)
+    coverage 0.834 | density 0.146 | exactitud balanceada 0.840
+    ranking de factores:
+      spi_24             0.390  ########################################
+      truck_frac         0.225  #######################
+      sgi_3              0.143  ###############
+      spi_12             0.079  ########
+      sgi_2              0.057  ######
+      ap_unmet_frac      0.054  ######
+      sgi_1              0.053  #####
+
+  PRIM  (caja de mayor density con coverage >= 50%, paso 49 de 64)
+    ajuste : coverage 0.500 | density 0.208
+    prueba : coverage 0.542 | density 0.249
+    caja (7 restricciones sobre 7 variables):
+      -1.350 < sgi_1 < +1.179
+      sgi_2 < +0.076
+      sgi_3 < -0.573
+      spi_12 < -0.467
+      spi_24 < -1.530
+      +0.023 < ap_unmet_frac
+
+  POR POLITICA (238 politicas): exactitud balanceada mediana 0.994 [0.986-0.997]
+
+==============================================================================
+act_acuerdo  -  scenario discovery sobre la ventana de decision
+==============================================================================
+  ajuste 64025 anios-decision (7.6 % disparos), prueba 28408 (9.0 %)
+
+  GRADIENT BOOSTED TREES (fuera de muestra)
+    coverage 0.870 | density 0.258 | exactitud balanceada 0.811
+    ranking de factores:
+      spi_12             0.263  ########################################
+      truck_frac         0.232  ###################################
+      spi_24             0.156  ########################
+      ap_unmet_frac      0.115  ##################
+      sgi_2              0.086  #############
+      sgi_1              0.083  #############
+      sgi_3              0.065  ##########
+
+  PRIM  (caja de mayor density con coverage >= 50%, paso 34 de 63)
+    ajuste : coverage 0.533 | density 0.253
+    prueba : coverage 0.547 | density 0.284
+    caja (9 restricciones sobre 7 variables):
+      -1.800 < sgi_1 < +0.870
+      -0.121 < sgi_2 < +0.641
+      -0.441 < sgi_3 < +0.913
+      -2.114 < spi_12
+      -0.749 < spi_24
+      +0.036 < ap_unmet_frac
+
+  POR POLITICA (250 politicas): exactitud balanceada mediana 0.974 [0.959-0.988]
+
+figura: results\figuras\C3_prim_iter02.png

@@ -23,7 +23,18 @@ from typing import Sequence
 import numpy as np
 import pandas as pd
 
+from weap_dps.calendario_weap import segundos_por_semana
 from weap_dps.config_weap import (
+    ACUERDO_CAP_NOMINAL_LPS,
+    ACUERDO_K_SHORT_TON_POR_MM3,
+    ACUERDO_TARIFA_AGRICULTOR,
+    DESAL_K_ACTIVO,
+    DESAL_K_TABLA,
+    SHRINK_ACTIVO,
+    SHRINK_PENDIENTE,
+    SHRINK_INTERCEPTO,
+    J7_VALIDACION_JORNADAS_ANUALES,
+    JORNADAS_POR_SHORT_TON,
     PRECIO_PALTO_CLP_PER_KG,
     TARIFA_ACUERDO_CLP_PER_M3,
     UNIT_COST_BY_SOURCE,
@@ -34,10 +45,17 @@ from weap_dps.config_weap import (
     ENERGY_PRICE_CLP_PER_KWH, J_PER_KWH,
     DISCOUNT_RATE, BASE_YEAR, ANALYSIS_HORIZON_Y, USD_CLP_RATE,
     ACTION_INFRA_PARAMS,
+    ACTION_NAMES_QUANTITY, CAPEX_FIJO_AMPLIACION, DPS_CAP_CONTINUA,
+    LEVER_DESAL_CONTINUA, capex_desal,
     J5_FAILURE_THRESHOLD_FRAC, J51_THRESHOLD_FRAC, WEEKS_PER_YEAR, WARMUP_WEEKS,
 )
+from weap_dps.action_translator import ACTION_NAMES_BINARY
 
 logger = logging.getLogger(__name__)
+
+# act_* -> q_*: las dos listas estan en el MISMO orden por contrato de
+# config_weap, que es lo que permite emparejar una obra con su caudal.
+QDE = dict(zip(ACTION_NAMES_BINARY, ACTION_NAMES_QUANTITY))
 
 # ─── Unidades / conversiones (WEAP) ─────────────────────────────────
 SECONDS_PER_WEEK   = 604800     # 7 × 86400 — para convertir m³/s × semana → m³
@@ -214,11 +232,158 @@ def j2_unmet_ap(surf_denorm: np.ndarray,
     return float(np.nansum(series_m3))
 
 
+# ─── Producción agrícola física, base común de J3 y J7 ───────────────────
+def _factor_desal_anual(actions_history: np.ndarray | None,
+                        action_names_order: list[str] | None,
+                        n_years: int) -> np.ndarray | None:
+    """Factor que devuelve la produccion que el gradiente espurio de la
+    desaladora le habia quitado. None si la correccion esta apagada.
+
+    Ver DESAL_K_ACTIVO en config_weap para QUE se corrige y por que. Aca solo
+    se interpola la tabla medida sobre la capacidad instalada de cada ano.
+
+    `actions_history[year, i]` esta en m3/s; la tabla en L/s. Fuera del rango
+    medido `np.interp` satura en los extremos, que es lo correcto: no hay
+    medicion mas alla de 70 L/s y extrapolar un gradiente espurio seria
+    inventar.
+    """
+    if not DESAL_K_ACTIVO:
+        return None
+    if actions_history is None or action_names_order is None:
+        return None
+    if "q_desalacion_completa" not in action_names_order:
+        return None
+    j = action_names_order.index("q_desalacion_completa")
+    cap = np.asarray(actions_history[:, j], float) * 1000.0
+    if len(cap) < n_years:
+        cap = np.concatenate([cap, np.full(n_years - len(cap), cap[-1] if len(cap) else 0.0)])
+    xs = [t[0] for t in DESAL_K_TABLA]
+    ys = [t[1] for t in DESAL_K_TABLA]
+    return np.interp(np.nan_to_num(cap[:n_years]), xs, ys)
+
+
+def _produccion_anual_short_ton(surf_denorm: np.ndarray,
+                                target_names: list[str],
+                                decision_start_week: int,
+                                actions_history: np.ndarray | None = None,
+                                action_names_order: list[str] | None = None,
+                                ) -> np.ndarray | None:
+    """Producción de palto por año, en toneladas cortas. None si no hay columnas.
+
+    Se extrae una sola vez porque J3 (valor) y J7 (trabajo) salen de la MISMA
+    serie física; si cada uno la recalculara, un cambio en el filtro de columnas
+    podría dejarlos midiendo producciones distintas sin que nada falle.
+    """
+    cols = [i for i, n in enumerate(target_names)
+            if "AGR_AnnualCropProduction" in n and ("Palto" in n or "palto" in n)]
+    if not cols:
+        return None
+    # Producción está replicada weekly → tomamos el mean por año (= valor anual).
+    # Clip negativos del MLP (sin significado físico).
+    series = np.maximum(surf_denorm[decision_start_week:, cols], 0.0)
+    n_years = series.shape[0] // WEEKS_PER_YEAR
+    anual = np.array([
+        np.nansum(np.nanmean(series[y * WEEKS_PER_YEAR:(y + 1) * WEEKS_PER_YEAR],
+                             axis=0))
+        for y in range(n_years)
+    ])
+
+    # Corrección por tope de enlace liberado. Va AQUÍ y no en J3 y J7 por
+    # separado justamente por lo que dice el docstring: los dos salen de esta
+    # serie, y corregirla en un solo lugar es lo que impide que terminen
+    # midiendo producciones distintas. El emulador no puede responder al tope
+    # porque este se aplica después de su predicción, así que la pérdida se
+    # resta aquí con una pendiente medida. Ver ACUERDO_K_SHORT_TON_POR_MM3 en
+    # config_weap para la medición, el motivo y el límite de validez.
+    if ACUERDO_K_SHORT_TON_POR_MM3 > 0:
+        exceso_mm3 = exceso_acuerdo_anual(
+            surf_denorm, target_names, decision_start_week) * M3_TO_MM3
+        anual = np.maximum(anual - ACUERDO_K_SHORT_TON_POR_MM3 * exceso_mm3, 0.0)
+
+    # Corrección del gradiente espurio de la desaladora. Va en el MISMO lugar y
+    # por el mismo motivo que la del Acuerdo: J3 y J7 salen de esta serie, y
+    # corregirla una sola vez es lo que impide que terminen midiendo
+    # producciones distintas.
+    fac = _factor_desal_anual(actions_history, action_names_order, n_years)
+    if fac is not None:
+        anual = anual * fac
+
+    # Corrección del ENCOGIMIENTO: lleva la escala del emulador a la de WEAP
+    # invirtiendo la recta medida sobre los 123 runs retenidos. Va despues del
+    # factor de desaladora y en este mismo punto, por el motivo de arriba.
+    # Ver SHRINK_ACTIVO en config_weap para la medicion y sus limites.
+    if SHRINK_ACTIVO:
+        anual = np.maximum((anual - SHRINK_INTERCEPTO) / SHRINK_PENDIENTE, 0.0)
+    return anual
+
+
+def volumen_acuerdo_anual(surf_denorm: np.ndarray,
+                          target_names: list[str],
+                          decision_start_week: int = WARMUP_WEEKS) -> np.ndarray:
+    """Volumen cedido por el Acuerdo, m³ por año.
+
+    Son los enlaces cuya fuente es un nodo agrícola ficticio por SHAC
+    (`DemAGRO_SHAC_*_fict`) — los mismos que J4 factura como "Acuerdo". Se aísla
+    en una función porque ahora lo usan DOS objetivos: J4 lo cobra al operador y
+    J3 lo acredita como ingreso del predio. Si cada uno lo derivara por su lado,
+    el pago cobrado y el pago acreditado podrían dejar de ser el mismo volumen.
+    """
+    n_years = (surf_denorm.shape[0] - decision_start_week) // WEEKS_PER_YEAR
+    total = np.zeros(n_years)
+    for j, name in enumerate(target_names):
+        if "Transmission Link from" not in name and "Transmission_Link_from" not in name:
+            continue
+        src = _parse_link_source(name)
+        if src is None or not src.startswith("DemAGRO_SHAC"):
+            continue
+        flujo = np.maximum(surf_denorm[decision_start_week:, j], 0.0)
+        total += _weekly_to_yearly(flujo, n_years)
+    return total
+
+
+def exceso_acuerdo_anual(surf_denorm: np.ndarray,
+                         target_names: list[str],
+                         decision_start_week: int = WARMUP_WEEKS,
+                         cap_lps: float = ACUERDO_CAP_NOMINAL_LPS) -> np.ndarray:
+    """Volumen cedido POR ENCIMA del tope nominal por enlace, m³ por año.
+
+    Es el agua que solo circula porque se levantó la convención de los 25 L/s:
+    por cada enlace y cada semana, la parte del caudal que supera el tope. Se
+    calcula enlace por enlace y NO sobre el agregado del SHAC, porque el tope de
+    WEAP (`Maximum Flow Volume`) se aplica a cada enlace por separado — medido
+    sobre el agregado daba cero, y por localidad Pichidangui supera los 25 L/s
+    en el 18,1 % de las semanas y Quilimarí en el 5,1 %.
+
+    Las columnas de enlace están en **m³ por semana**, no en m³/s: lo fija el
+    cierre, que escribe `cap_enlace = L/s / 1000 × segundos` en ellas, y
+    `volumen_acuerdo_anual` las suma sin factor de segundos. Confundirlo con
+    m³/s da un error de 604800x.
+    """
+    n_years = (surf_denorm.shape[0] - decision_start_week) // WEEKS_PER_YEAR
+    total = np.zeros(n_years)
+    if cap_lps <= 0:
+        return total
+    sec = segundos_por_semana(surf_denorm.shape[0])[decision_start_week:]
+    tope = cap_lps / 1000.0 * sec
+    for j, name in enumerate(target_names):
+        if "Transmission Link from" not in name and "Transmission_Link_from" not in name:
+            continue
+        src = _parse_link_source(name)
+        if src is None or not src.startswith("DemAGRO_SHAC"):
+            continue
+        flujo = np.maximum(surf_denorm[decision_start_week:, j], 0.0)
+        total += _weekly_to_yearly(np.maximum(flujo - tope, 0.0), n_years)
+    return total
+
+
 # ─── J3: Valor agrícola anual (maximizar) ─────────────────────────────────
 def j3_agricultural_value(surf_denorm: np.ndarray,
                           target_names: list[str],
                           decision_start_week: int = WARMUP_WEEKS,
-                          precio_clp_per_kg: float = PRECIO_PALTO_CLP_PER_KG) -> float:
+                          precio_clp_per_kg: float = PRECIO_PALTO_CLP_PER_KG,
+                          tarifa_acuerdo: float = ACUERDO_TARIFA_AGRICULTOR,
+                          actions_history: np.ndarray | None = None,
+                          action_names_order: list[str] | None = None) -> float:
     """
     Valor agrícola **NPV descontado al 10%** (CLP), año base = BASE_YEAR.
 
@@ -226,29 +391,41 @@ def j3_agricultural_value(surf_denorm: np.ndarray,
     descuenta a t=0 y se suma.
 
       annual_value_t = production_short_ton_t × 907.18 kg × precio
+                       + volumen_cedido_t × tarifa_acuerdo
       NPV = Σ_t (annual_value_t / (1 + r)^t)
+
+    EL SEGUNDO TÉRMINO ES EL PAGO DEL ACUERDO, y antes no estaba. El acuerdo de
+    reasignación transfiere agua de riego a agua potable: el predio pierde
+    producción y RECIBE un pago de `ACUERDO_TARIFA_AGRICULTOR` por m³ cedido.
+    J4 factura al operador el total (tarifa + costo de transacción), pero hasta
+    ahora el pago no se acreditaba en ningún objetivo, de modo que el optimizador
+    veía el Acuerdo penalizado DOS VECES —pagaba en J4 y hundía J3— y lo trataba
+    como dominado (r(J3, uso del Acuerdo) = -0.975 sobre el frente de iter02).
+    Como el instrumento es VOLUNTARIO, la métrica que decide la adhesión del
+    predio tiene que ser la misma que entra en la optimización.
+
+    Lo que NO se acredita es el trabajo: el dinero compensa al propietario, no
+    emplea a nadie. Esa pérdida la mide `j7_agricultural_labor`, que es
+    proporcional a la producción física y por tanto ciego al pago.
 
     Unidad raw: CLP NPV. Para display, dividir por USD_CLP_RATE × 1e6.
     """
     # Solo Palto: aunque el manifest actual solo tiene Palto (12 series:
-    # 6 zonas × Goteo/Microaspersion), explicitamos para evitar contar
+    # 6 zonas × Goteo/Microaspersion), el filtro es explícito para evitar contar
     # otros cultivos si se agregan en el futuro.
-    cols = [i for i, n in enumerate(target_names)
-            if "AGR_AnnualCropProduction" in n and ("Palto" in n or "palto" in n)]
-    if not cols:
+    annual_short_ton = _produccion_anual_short_ton(
+        surf_denorm, target_names, decision_start_week,
+        actions_history=actions_history,
+        action_names_order=action_names_order)
+    if annual_short_ton is None:
         return float("nan")
-    # Producción está replicada weekly → tomamos el mean por año (= valor anual)
-    # Clip negativos del MLP (sin significado físico).
-    series = np.maximum(surf_denorm[decision_start_week:, cols], 0.0)
-    T = series.shape[0]
-    n_years = T // WEEKS_PER_YEAR
-
-    # Producción por año (suma sobre las 12 series agrícolas)
-    annual_short_ton = np.array([
-        np.nansum(np.nanmean(series[y*WEEKS_PER_YEAR:(y+1)*WEEKS_PER_YEAR], axis=0))
-        for y in range(n_years)
-    ])
+    n_years = len(annual_short_ton)
     annual_clp = annual_short_ton * KG_PER_SHORT_TON * precio_clp_per_kg
+
+    # Pago recibido por el agua cedida al Acuerdo (ver docstring).
+    if tarifa_acuerdo:
+        vol = volumen_acuerdo_anual(surf_denorm, target_names, decision_start_week)
+        annual_clp = annual_clp + vol[:n_years] * float(tarifa_acuerdo)
 
     # Descontar a NPV (t=0 = BASE_YEAR)
     r = DISCOUNT_RATE
@@ -264,6 +441,70 @@ def j3_agricultural_value(surf_denorm: np.ndarray,
 
 
 # ─── J4: Costo de abastecimiento anualizado (NPV + EAC, minimizar) ──────
+# ─── J7: Trabajo agrícola (diagnóstico, maximizar) ────────────────────────
+def j7_agricultural_labor(surf_denorm: np.ndarray,
+                          target_names: list[str],
+                          decision_start_week: int = WARMUP_WEEKS,
+                          jornadas_por_short_ton: float = JORNADAS_POR_SHORT_TON,
+                          actions_history: np.ndarray | None = None,
+                          action_names_order: list[str] | None = None,
+                          ) -> float:
+    """Trabajo agrícola: jornadas-hombre PROMEDIO ANUAL durante el horizonte.
+
+    Definición de Poblete et al. (2025): "Labor required to produce the Annual
+    Production. Calculated as the Crop Annual Production times an employment rate
+    per crop". El factor del paper es 2.5 jornadas por tonelada MÉTRICA; acá se
+    aplica `JORNADAS_POR_SHORT_TON` ≈ 2.268 porque el emulador entrega toneladas
+    CORTAS (ver config_weap).
+
+    POR QUÉ NO LLEVA EL PRECIO. El empleo es proporcional a la producción FÍSICA,
+    no a su valor. Si el factor fuera por peso producido, sensibilizar
+    PRECIO_PALTO_CLP_PER_KG haría aparecer empleo que no existe. Así, J3 se mueve
+    con el precio y J7 no.
+
+    POR QUÉ NO SE DESCUENTA. J3 y J4 son VAN al 10%. Descontar jornadas a esa
+    tasa haría que un empleo perdido en 2055 valiera un 3% de uno perdido en
+    2027, que no es defendible: una jornada no es un flujo de caja reinvertible.
+    Se reporta el promedio anual, sin descontar, y la metodología declara la
+    diferencia de criterio.
+
+    ES DIAGNÓSTICO, no entra en la optimización (como J1 y J6). Su papel es
+    separar el Acuerdo de la desaladora por PERFIL DISTRIBUTIVO y no por monto:
+    el Acuerdo es barato en J4 y neutro o positivo en J3 —porque el pago se
+    acredita—, y el que paga es J7. La desaladora es cara en J4 y no toca J7.
+
+    OJO con la interpretación: mientras el precio del palto sea constante entre
+    mundos y políticas, J7 es proporcional al término de producción de J3, o sea
+    una RE-EXPRESIÓN en unidad política y no una medición independiente. Se
+    separan de verdad al sensibilizar el precio, o si el factor de empleo llegara
+    a diferenciarse entre las 6 zonas o entre goteo y microaspersión.
+
+    Validación: Poblete et al. (2025) reportan 6.075 jornadas en 2009, pico de
+    8.600 en 2018 y mediana de 7,19 mil en las proyecciones. Un valor fuera de
+    `J7_VALIDACION_JORNADAS_ANUALES` indica error de unidades o de columnas.
+
+    Unidad raw: jornadas-hombre por año (promedio del horizonte). MAXIMIZAR.
+    """
+    annual_short_ton = _produccion_anual_short_ton(
+        surf_denorm, target_names, decision_start_week,
+        actions_history=actions_history,
+        action_names_order=action_names_order)
+    if annual_short_ton is None:
+        return float("nan")
+    jornadas = annual_short_ton * float(jornadas_por_short_ton)
+    media = float(np.nanmean(jornadas))
+    lo, hi = J7_VALIDACION_JORNADAS_ANUALES
+    if np.isfinite(media) and not (lo <= media <= hi):
+        logger.warning(
+            "J7 — %.0f jornadas/ano, FUERA del rango de validacion [%.0f, %.0f] "
+            "de Poblete et al. (2025). Revisar unidades (ton corta vs metrica) "
+            "o el filtro de columnas de produccion.", media, lo, hi)
+    else:
+        logger.info("J7 — Trabajo agricola: %.0f jornadas/ano (promedio del "
+                    "horizonte)", media)
+    return media
+
+
 def _annuity_factor(rate: float, n: int) -> float:
     """CRF (capital recovery factor): NPV × CRF = EAC."""
     return rate / (1.0 - (1.0 + rate) ** -n)
@@ -302,6 +543,8 @@ def j4_supply_cost(
     actions_history: np.ndarray | None = None,
     action_names_order: list[str] | None = None,
     return_breakdown: bool = False,
+    actions_history_dec: np.ndarray | None = None,
+    periodo_decision: int | None = None,
 ) -> float | dict:
     """
     Costo CLP acumulado de abastecer a las towns durante el horizonte de
@@ -419,6 +662,72 @@ def j4_supply_cost(
             capex_clp = params["capex_clp"]
             if capex_clp <= 0:
                 continue
+            if DPS_CAP_CONTINUA and name == LEVER_DESAL_CONTINUA:
+                # CAPEX POR INCREMENTOS. Con tamanio libre ya no sirve cobrar un
+                # monto fijo en la primera activacion: lo que se construye es
+                # capacidad, y se puede construir en varias etapas. Se cobra
+                #
+                #   sum_t [ C(inst_t) - C(inst_{t-1}) ] / (1+r)^max(0, t-lead)
+                #
+                # con inst = cummax de la capacidad instalada. Asi una politica
+                # que parte en 100 L/s y amplia a 200 paga el salto al anio en que
+                # amplia, y no dos plantas completas.
+                #
+                # MAS el costo fijo de cada campania, que la formula anterior
+                # anulaba: con C(q) = F + v*q, la diferencia entre dos escalones es
+                # v*dq y el termino F se paga una sola vez. Eso equivale a suponer
+                # que ampliar es comprar membranas, sin movilizacion, ingenieria,
+                # permisos ni puesta en marcha. Se cobra entonces
+                # FRAC_FIJO_AMPLIACION * F en cada escalon POSTERIOR al primero,
+                # que ya paga F completo. Sin esto escalonar sale gratis y diferir
+                # siempre domina, porque el descuento premia la espera y nada la
+                # castiga.
+                qn = QDE.get(name)
+                j = action_names_order.index(qn) if qn in action_names_order \
+                    else None
+                if j is None:
+                    logger.warning("CAPEX continuo: falta la columna %s en "
+                                   "action_names_order; se cobra el fijo.", qn)
+                else:
+                    # RESOLUCION DE DECISION, no anual. `_historia_anual` se queda
+                    # con el maximo de cada anio, de modo que dos ampliaciones en
+                    # semestres distintos del mismo anio calendario se fusionaban
+                    # en una y la SEGUNDA no pagaba su fijo de campania. Con la
+                    # historia por decision cada escalon se cobra aparte, y el
+                    # indice se pasa a anios para descontar.
+                    if actions_history_dec is not None and periodo_decision:
+                        src = np.asarray(actions_history_dec[:, j], float)
+                        a_anio = periodo_decision / WEEKS_PER_YEAR
+                    else:
+                        src = np.asarray(actions_history[:, j], float)
+                        a_anio = 1.0
+                    inst = np.maximum.accumulate(np.nan_to_num(src))
+                    lead = params["construction_lead_years"]
+                    npv_inc, prev_c = 0.0, 0.0
+                    for i_t, q_t in enumerate(inst):
+                        t = i_t * a_anio
+                        c_t = capex_desal(float(q_t))
+                        if c_t - prev_c > 1.0:          # un incremento real
+                            t_pago = max(0, t - lead)
+                            bruto = c_t - prev_c
+                            if prev_c > 0.0:            # no es el primer escalon
+                                bruto += CAPEX_FIJO_AMPLIACION
+                            npv_inc += bruto / (1.0 + r) ** t_pago
+                            capex_events.append({
+                                "action": name,
+                                "activation_year_idx": t,
+                                "activation_year_calendar": BASE_YEAR + t,
+                                "capex_year_idx": t_pago,
+                                "capex_year_calendar": BASE_YEAR + t_pago,
+                                "capex_clp_raw": bruto,
+                                "capex_clp_npv": bruto / (1.0 + r) ** t_pago,
+                                "q_instalado_m3s": float(q_t),
+                                "ampliacion": prev_c > 0.0,
+                            })
+                            prev_c = c_t
+                    if npv_inc > 0.0:
+                        npv_capex_by_action[name] = npv_inc
+                    continue
             # actions_history[year, i] — buscar primera activación
             activation_year = _detect_first_activation_year(actions_history[:, i])
             if activation_year is None:
@@ -691,18 +1000,24 @@ def compute_objectives(gw_denorm: np.ndarray,
                        action_names_order: list[str],
                        decision_start_week: int = WARMUP_WEEKS,
                        ap_demand_m3s: np.ndarray | None = None,
-                       ap_town_order: list[str] | None = None) -> dict[str, float]:
+                       ap_town_order: list[str] | None = None,
+                       actions_history_dec: np.ndarray | None = None,
+                       periodo_decision: int | None = None) -> dict[str, float]:
     return {
         "J1_gw_storage":    j1_gw_storage(gw_denorm, target_names_gw, decision_start_week=decision_start_week),
         "J2_unmet_ap":      j2_unmet_ap(surf_denorm, target_names_surf, decision_start_week=decision_start_week),
-        "J3_agri_value":    j3_agricultural_value(surf_denorm, target_names_surf, decision_start_week=decision_start_week),
+        "J3_agri_value":    j3_agricultural_value(surf_denorm, target_names_surf, decision_start_week=decision_start_week,
+                                                  actions_history=actions_history,
+                                                  action_names_order=action_names_order),
         "J4_supply_cost":   j4_supply_cost(surf_denorm=surf_denorm,
                                             target_names_surf=target_names_surf,
                                             gw_denorm=gw_denorm,
                                             target_names_gw=target_names_gw,
                                             decision_start_week=decision_start_week,
                                             actions_history=actions_history,
-                                            action_names_order=action_names_order),
+                                            action_names_order=action_names_order,
+                                            actions_history_dec=actions_history_dec,
+                                            periodo_decision=periodo_decision),
         "J51_mean_town_fail": j51_mean_town_failure_weeks(
             surf_denorm, target_names_surf, ap_demand_m3s=ap_demand_m3s,
             town_order=ap_town_order, decision_start_week=decision_start_week),
@@ -710,4 +1025,11 @@ def compute_objectives(gw_denorm: np.ndarray,
             surf_denorm, target_names_surf, ap_demand_m3s=ap_demand_m3s,
             town_order=ap_town_order, decision_start_week=decision_start_week),
         "J6_coastal_salinity": j6_coastal_salinity(gw_denorm, target_names_gw, decision_start_week=decision_start_week),
+        # J7 va AL FINAL a propósito: `compute_objectives` se consume como
+        # `list(objs.values())` y hay código que indexa 0..6 por posición
+        # (la matriz M de main_robust_weap, los .dat de frentes viejos). Agregar
+        # al final mantiene esos índices válidos.
+        "J7_agri_labor":    j7_agricultural_labor(surf_denorm, target_names_surf, decision_start_week=decision_start_week,
+                                                  actions_history=actions_history,
+                                                  action_names_order=action_names_order),
     }

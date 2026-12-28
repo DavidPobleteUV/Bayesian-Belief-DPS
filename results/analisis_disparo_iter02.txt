@@ -1,0 +1,133 @@
+results\estados_disparo_iter02.npz: 307 politicas x 30 contextos x 33 anios | 0 discrepancias en 303930 decisiones
+
+==============================================================================
+act_desalacion_costera
+==============================================================================
+  primeras activaciones: 4897 | pares politica-contexto que activan: 53.2 % | anio mediano 2028
+  reencendidos posteriores (no se analizan aqui): 5567
+  contraste: 167232 anios-decision previos al disparo
+  salida sigmoide al disparar: mediana 0.997 (p10 0.825, p90 1.000)
+
+  variable                                al disparar        sin disparo     AUC
+                                    mediana [p25-p75]  mediana [p25-p75]        
+  sgi_1                            -0.59 [-0.91-0.08]  0.36 [-0.24-0.97]    0.26
+  sgi_2                            -1.02 [-1.51--0.01]  0.50 [-0.16-0.64]    0.20
+  sgi_3                            -0.65 [-0.86--0.42] -0.16 [-0.44-0.27]    0.20
+  spi_12                           -1.69 [-1.72--0.53] -0.31 [-1.00-0.35]    0.25
+  spi_24                           -1.85 [-3.03--0.97] -0.43 [-0.98-0.18]    0.20
+  ap_unmet_frac                      0.06 [0.03-0.19]   0.03 [0.02-0.04]    0.75
+  truck_frac                         0.00 [0.00-0.54]   0.00 [0.00-0.00]    0.64
+  built_desalacion_costera           0.00 [0.00-0.00]   0.00 [0.00-0.00]    0.50  <- 0 por construccion
+  built_desalacion_completa          1.00 [0.00-1.00]   1.00 [1.00-1.00]    0.29
+  built_nuevo_pozo_a_5km             1.00 [0.00-1.00]   1.00 [1.00-1.00]    0.28
+
+  anio mediano de activacion por contexto (solo donde activa):
+    sow:clim0_pop3%_area-50%     2027   (66 % de politicas)
+    sow:clim0_pop2%_area-50%     2027   (67 % de politicas)
+    sow:clim9_pop2%_area-50%     2027   (67 % de politicas)
+    sow:clim9_pop2%_area-15%     2027   (70 % de politicas)
+    ...                         
+    sow:clim18_pop3%_area0%      2040   (45 % de politicas)
+    sow:clim18_pop3%_area-50%    2042   (36 % de politicas)
+    sow:clim18_pop3%_area-15%    2042   (42 % de politicas)
+    verif:sequia_extrema         2042   (72 % de politicas)
+    rango entre contextos: 2027 a 2042 (15 anios)
+
+==============================================================================
+act_desalacion_completa
+==============================================================================
+  primeras activaciones: 9160 | pares politica-contexto que activan: 99.5 % | anio mediano 2027
+  reencendidos posteriores (no se analizan aqui): 8093
+  contraste: 10210 anios-decision previos al disparo
+  salida sigmoide al disparar: mediana 0.998 (p10 0.739, p90 1.000)
+
+  variable                                al disparar        sin disparo     AUC
+                                    mediana [p25-p75]  mediana [p25-p75]        
+  sgi_1                            -0.13 [-0.71-0.49] -1.01 [-1.35--0.59]    0.77
+  sgi_2                             0.14 [-0.83-0.53] -1.21 [-1.64--0.69]    0.75
+  sgi_3                            -0.36 [-0.64--0.16] -0.68 [-0.87--0.52]    0.73
+  spi_12                           -0.31 [-1.72-0.15] -1.23 [-1.72--0.32]    0.62
+  spi_24                           -0.47 [-1.26--0.31] -1.60 [-2.52--0.94]    0.72
+  ap_unmet_frac                      0.17 [0.11-0.24]   0.05 [0.03-0.17]    0.73
+  truck_frac                         0.49 [0.38-0.54]   0.00 [0.00-0.45]    0.68
+  built_desalacion_costera           0.00 [0.00-0.00]   1.00 [0.00-1.00]    0.27
+  built_desalacion_completa          0.00 [0.00-0.00]   0.00 [0.00-0.00]    0.50  <- 0 por construccion
+  built_nuevo_pozo_a_5km             0.00 [0.00-0.00]   1.00 [0.00-1.00]    0.33
+
+  anio mediano de activacion por contexto (solo donde activa):
+    sow:clim45_pop3%_area+20%    2027   (99 % de politicas)
+    sow:clim45_pop3%_area0%      2027   (99 % de politicas)
+    sow:clim18_pop3%_area-50%    2027   (99 % de politicas)
+    sow:clim45_pop3%_area-15%    2027   (99 % de politicas)
+    ...                         
+    sow:clim9_pop2%_area0%       2028   (100 % de politicas)
+    sow:clim9_pop5%_area+20%     2028   (100 % de politicas)
+    sow:clim9_pop5%_area0%       2028   (100 % de politicas)
+    verif:sequia_temprana        2028   (100 % de politicas)
+    rango entre contextos: 2027 a 2028 (1 anios)
+
+==============================================================================
+act_nuevo_pozo_a_5km
+==============================================================================
+  primeras activaciones: 9202 | pares politica-contexto que activan: 99.9 % | anio mediano 2027
+  reencendidos posteriores (no se analizan aqui): 5699
+  contraste: 5964 anios-decision previos al disparo
+  salida sigmoide al disparar: mediana 0.997 (p10 0.795, p90 1.000)
+
+  variable                                al disparar        sin disparo     AUC
+                                    mediana [p25-p75]  mediana [p25-p75]        
+  sgi_1                            -0.15 [-0.64-0.49] -0.98 [-1.30--0.59]    0.79
+  sgi_2                             0.03 [-1.19-0.53] -1.22 [-1.78--0.60]    0.75
+  sgi_3                            -0.36 [-0.72--0.16] -0.68 [-0.90--0.52]    0.72
+  spi_12                           -0.37 [-1.72--0.11] -1.48 [-1.76--0.51]    0.62
+  spi_24                           -0.73 [-2.52--0.43] -1.60 [-2.52--0.90]    0.69
+  ap_unmet_frac                      0.18 [0.11-0.25]   0.05 [0.04-0.17]    0.71
+  truck_frac                         0.51 [0.41-0.55]   0.00 [0.00-0.51]    0.69
+  built_desalacion_costera           0.00 [0.00-0.00]   0.00 [0.00-1.00]    0.37
+  built_desalacion_completa          0.00 [0.00-0.00]   0.00 [0.00-1.00]    0.36
+  built_nuevo_pozo_a_5km             0.00 [0.00-0.00]   0.00 [0.00-0.00]    0.50  <- 0 por construccion
+
+  anio mediano de activacion por contexto (solo donde activa):
+    sow:clim0_pop2%_area+20%     2027   (99 % de politicas)
+    sow:clim0_pop2%_area0%       2027   (99 % de politicas)
+    sow:clim0_pop3%_area-15%     2027   (100 % de politicas)
+    sow:clim0_pop2%_area-15%     2027   (100 % de politicas)
+    ...                         
+    sow:clim9_pop5%_area0%       2027   (100 % de politicas)
+    verif:megasequia             2027   (100 % de politicas)
+    verif:sequia_extrema         2027   (100 % de politicas)
+    verif:sequia_temprana        2027   (100 % de politicas)
+    rango entre contextos: 2027 a 2027 (0 anios)
+
+==============================================================================
+act_acuerdo
+==============================================================================
+  primeras activaciones: 7449 | pares politica-contexto que activan: 80.9 % | anio mediano 2028
+  reencendidos posteriores (no se analizan aqui): 19070
+  contraste: 84984 anios-decision previos al disparo
+  salida sigmoide al disparar: mediana 0.948 (p10 0.587, p90 1.000)
+
+  variable                                al disparar        sin disparo     AUC
+                                    mediana [p25-p75]  mediana [p25-p75]        
+  sgi_1                            -0.06 [-0.69-0.51] -0.25 [-1.02-0.49]    0.57
+  sgi_2                             0.25 [-0.26-0.56] -0.05 [-0.95-0.56]    0.58
+  sgi_3                            -0.17 [-0.42-0.11] -0.38 [-0.60--0.04]    0.60
+  spi_12                           -0.14 [-0.69-0.35] -0.58 [-1.30-0.10]    0.63
+  spi_24                           -0.47 [-0.90--0.13] -0.85 [-1.60--0.30]    0.62
+  ap_unmet_frac                      0.05 [0.04-0.17]   0.04 [0.02-0.05]    0.70
+  truck_frac                         0.00 [0.00-0.49]   0.00 [0.00-0.00]    0.62
+  built_desalacion_costera           0.00 [0.00-1.00]   0.00 [0.00-1.00]    0.41
+  built_desalacion_completa          1.00 [0.00-1.00]   1.00 [1.00-1.00]    0.35
+  built_nuevo_pozo_a_5km             1.00 [0.00-1.00]   1.00 [1.00-1.00]    0.36
+
+  anio mediano de activacion por contexto (solo donde activa):
+    sow:clim45_pop3%_area-15%    2027   (78 % de politicas)
+    sow:clim45_pop5%_area-50%    2027   (78 % de politicas)
+    sow:clim54_pop5%_area+20%    2027   (83 % de politicas)
+    sow:clim54_pop5%_area-15%    2027   (83 % de politicas)
+    ...                         
+    sow:clim9_pop2%_area0%       2034   (85 % de politicas)
+    sow:clim9_pop5%_area+20%     2034   (86 % de politicas)
+    sow:clim9_pop5%_area0%       2034   (86 % de politicas)
+    verif:sequia_temprana        2035   (88 % de politicas)
+    rango entre contextos: 2027 a 2035 (8 anios)

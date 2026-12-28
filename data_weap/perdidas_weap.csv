@@ -1,0 +1,54 @@
+ambito,pueblo,origen,perdida_pct
+enlace,APR_Q01_Dem_JuntaTilama,APR_Q01_Fict_JuntaTilama,0
+enlace,APR_Q01_Dem_JuntaTilama,DemAGRO_SHAC_Q01_fict,0
+enlace,APR_Q01_Dem_JuntaTilama,Withdrawal Node 22,0
+enlace,APR_Q01_Dem_JuntaTilama,Withdrawal Node 24,0
+enlace,APR_Q01_Fict_JuntaTilama,Acuifero_SHAC_Q01_MF,0
+enlace,APR_Q05_Dem_LosCondores,APR_Q05_Fict_LosCondores,0
+enlace,APR_Q05_Dem_LosCondores,DemAGRO_SHAC_Q05_fict,0
+enlace,APR_Q05_Dem_LosCondores,Withdrawal Node 21,0
+enlace,APR_Q05_Dem_LosCondores,Withdrawal Node 8,0
+enlace,APR_Q05_Dem_LosCondores,Withdrawal Node 9,0
+enlace,APR_Q05_Fict_LosCondores,Acuifero_SHAC_Q05_MF,0
+enlace,APR_Q06_Dem_ElManzanoLoClaudio,APR_Q06_Fict_ElManzanoLoClaudio,30
+enlace,APR_Q06_Dem_ElManzanoLoClaudio,DemAGRO_SHAC_Q06_fict,0
+enlace,APR_Q06_Dem_ElManzanoLoClaudio,Withdrawal Node 10,0
+enlace,APR_Q06_Dem_ElManzanoLoClaudio,Withdrawal Node 23,0
+enlace,APR_Q06_Dem_Guanguali,APR_Q06_Fict_Guanguali,30
+enlace,APR_Q06_Dem_Guanguali,DemAGRO_SHAC_Q06_fict,0
+enlace,APR_Q06_Dem_Guanguali,Withdrawal Node 11,0
+enlace,APR_Q06_Dem_Guanguali,Withdrawal Node 20,0
+enlace,APR_Q06_Dem_Guanguali,Withdrawal Node 48,30
+enlace,APR_Q06_Fict_ElManzanoLoClaudio,Acuifero_Q04_Sc,0
+enlace,APR_Q06_Fict_Guanguali,Acuifero_SHAC_Q06_MF,0
+enlace,APR_Q09_Dem_ElEsfuerzo,APR_Q09_Fict_ElEsfuerzo,0
+enlace,APR_Q09_Dem_ElEsfuerzo,DemAGRO_SHAC_Q09_fict,0
+enlace,APR_Q09_Dem_ElEsfuerzo,Withdrawal Node 14,0
+enlace,APR_Q09_Dem_ElEsfuerzo,Withdrawal Node 17,0
+enlace,APR_Q09_Dem_ElEsfuerzo,Withdrawal Node 25,0
+enlace,APR_Q09_Dem_LosMaquis,APR_Q09_Fict_LosMaquis,30
+enlace,APR_Q09_Dem_LosMaquis,DemAGRO_SHAC_Q09_fict,0
+enlace,APR_Q09_Dem_LosMaquis,Withdrawal Node 12,0
+enlace,APR_Q09_Dem_LosMaquis,Withdrawal Node 19,0
+enlace,APR_Q09_Dem_Quilimari,APR_Q09_Fict_Quilimari,0
+enlace,APR_Q09_Dem_Quilimari,DemAGRO_SHAC_Q09_fict,0
+enlace,APR_Q09_Dem_Quilimari,Withdrawal Node 15,0
+enlace,APR_Q09_Dem_Quilimari,Withdrawal Node 16,0
+enlace,APR_Q09_Dem_Quilimari,Withdrawal Node 26,0
+enlace,APR_Q09_Fict_ElEsfuerzo,Acuifero_SHAC_Q09_MF,0
+enlace,APR_Q09_Fict_ImpulsionQuilimari,Acuifero_SHAC_Q09_MF,0
+enlace,APR_Q09_Fict_LosMaquis,Acuifero_Q05_Sc,0
+enlace,APR_Q09_Fict_Quilimari,Acuifero_SHAC_Q09_MF,0
+enlace,APU_Q09_Dem_Pichidangui,APU_Q09_Fict_Pichidangui,50
+enlace,APU_Q09_Dem_Pichidangui,DemAGRO_SHAC_Q09_fict,0
+enlace,APU_Q09_Dem_Pichidangui,Withdrawal Node 13,0
+enlace,APU_Q09_Dem_Pichidangui,Withdrawal Node 18,0
+enlace,APU_Q09_Fict_Pichidangui,Acuifero_SHAC_Q09_MF,0
+nodo,APR_Q01_Dem_JuntaTilama,,30
+nodo,APR_Q05_Dem_LosCondores,,30
+nodo,APR_Q06_Dem_ElManzanoLoClaudio,,30
+nodo,APR_Q06_Dem_Guanguali,,30
+nodo,APR_Q09_Dem_ElEsfuerzo,,30
+nodo,APR_Q09_Dem_LosMaquis,,30
+nodo,APR_Q09_Dem_Quilimari,,30
+nodo,APU_Q09_Dem_Pichidangui,,50

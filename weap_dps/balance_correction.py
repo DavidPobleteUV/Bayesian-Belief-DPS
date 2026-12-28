@@ -63,7 +63,8 @@ def apply_balance_correction(surf_denorm: np.ndarray,
                              unmet_idx: list[int],
                              demand_m3s: np.ndarray,
                              decision_start_week: int,
-                             k: float = K_BALANCE) -> np.ndarray:
+                             k: float = K_BALANCE,
+                             exentos: list[int] | None = None) -> np.ndarray:
     """Escala los links de suministro para que se cumpla S + U = k·D por año.
 
     Parameters
@@ -73,6 +74,14 @@ def apply_balance_correction(surf_denorm: np.ndarray,
     unmet_idx   : columnas de AP_UnmetDemand (m³/s).
     demand_m3s  : (T, n_towns) demanda AP desnormalizada desde X (m³/s).
     decision_start_week : desde dónde se evalúan los objetivos.
+    exentos     : columnas que NO se escalan, aunque estén en `link_idx`. El
+                  déficit que les corresponde lo absorben las demás, de modo que
+                  el balance cierra igual. Es para los pozos propios: el emulador
+                  ya los predice con razón 0.974 porque su caudal lo fijan el
+                  derecho de agua y la napa, no la asignación, y el escalado
+                  uniforme los llevaba a 1.507 mientras los respaldos seguían
+                  entre 0.51 y 0.88. Exentarlos concentra la corrección donde
+                  está el sesgo.
 
     Returns
     -------
@@ -99,9 +108,23 @@ def apply_balance_correction(surf_denorm: np.ndarray,
 
     out = surf_denorm.copy()
     t0 = decision_start_week
-    S = np.maximum(np.nan_to_num(out[t0:, link_idx]), 0.0)          # (T', n_links)
-    U = np.maximum(np.nan_to_num(out[t0:, unmet_idx]), 0.0).sum(1) * SECONDS_PER_WEEK
-    D = np.maximum(np.nan_to_num(np.asarray(demand_m3s)[t0:]), 0.0).sum(1) * SECONDS_PER_WEEK
+    # Los exentos siguen contando en el balance —el agua que entregan cubre
+    # demanda— pero no se escalan: el factor se calcula sobre el resto.
+    ex = set(int(i) for i in (exentos or []))
+    esc = [i for i in link_idx if i not in ex]
+    if not esc:
+        return surf_denorm
+    S = np.maximum(np.nan_to_num(out[t0:, esc]), 0.0)                # (T', n_esc)
+    S_ex = np.maximum(np.nan_to_num(out[t0:, sorted(ex)]), 0.0).sum(1) if ex \
+        else np.zeros(out.shape[0] - t0)
+    # Segundos por timestep, no 604 800 fijos: la semana 39 tiene 8 dias todos los
+    # anios y la 48 los tiene en los bisiestos. Con el factor fijo, el deficit y la
+    # demanda de esos 58 pasos quedan subestimados un 14 %, lo que sesga el
+    # objetivo del cierre.
+    from weap_dps.calendario_weap import segundos_por_semana
+    sec = segundos_por_semana(out.shape[0] - t0, desfase=t0)
+    U = np.maximum(np.nan_to_num(out[t0:, unmet_idx]), 0.0).sum(1) * sec
+    D = np.maximum(np.nan_to_num(np.asarray(demand_m3s)[t0:]), 0.0).sum(1) * sec
 
     n = min(S.shape[0], U.shape[0], D.shape[0])
     n_y = n // WEEKS_PER_YEAR
@@ -112,15 +135,18 @@ def apply_balance_correction(surf_denorm: np.ndarray,
     s_y = S[:m].reshape(n_y, WEEKS_PER_YEAR, -1).sum(axis=1).sum(axis=1)   # (n_y,)
     u_y = U[:m].reshape(n_y, WEEKS_PER_YEAR).sum(axis=1)
     d_y = D[:m].reshape(n_y, WEEKS_PER_YEAR).sum(axis=1)
+    ex_y = S_ex[:m].reshape(n_y, WEEKS_PER_YEAR).sum(axis=1)
 
     # factor >= 1: la corrección solo AÑADE el agua que falta para cerrar el
     # balance. Si el surrogate ya entrega de más, no se le recorta: eso seria
     # empeorar una prediccion que no tiene el sesgo que estamos corrigiendo.
+    # S_ex + f*S_esc + U = k*D  ->  f = (k*D - U - S_ex) / S_esc. Sin exentos,
+    # S_ex = 0 y la expresion es la de siempre.
     with np.errstate(divide="ignore", invalid="ignore"):
-        f = np.where(s_y > 1e-9, (k * d_y - u_y) / s_y, 1.0)
+        f = np.where(s_y > 1e-9, (k * d_y - u_y - ex_y) / s_y, 1.0)
     f = np.clip(np.nan_to_num(f, nan=1.0, posinf=1.0), 1.0, MAX_FACTOR)
 
     fw = np.repeat(f, WEEKS_PER_YEAR)                    # (m,) factor por semana
-    idx = np.asarray(link_idx, dtype=int)
+    idx = np.asarray(esc, dtype=int)
     out[t0:t0 + m, idx] = S[:m] * fw[:, None]
     return out

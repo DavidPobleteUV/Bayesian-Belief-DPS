@@ -81,9 +81,16 @@ def trabajador(args) -> int:
     surr = pipe.surrogate
     sow, et_sow = build_scenarios(surr, pipe.feature_names, pipe.X_template, n_climate=5)
     ctx = [(f"sow:{e}", X) for e, X in zip(et_sow, sow)]
-    ctx += [(f"verif:{et}", plantilla_de_clima(surr, pipe.feature_names,
-                                               pipe.X_template, rid))
-            for rid, et in CONTEXTOS]
+    # Los contextos de verificacion viven en el zarr de entrenamiento, y el
+    # subconjunto que viaja con los artefactos del DPS (train_subset.zarr) solo
+    # trae el baseline y los runs climaticos del ensamble: pedirlos ahi aborta.
+    # NO se resuelve apuntando al zarr completo, porque `build_scenarios` elige
+    # los runs climaticos del MISMO zarr y los 27 estados del mundo dejarian de
+    # ser los de la optimizacion, que es contra lo que hay que leer los disparos.
+    if args.contextos == "todos":
+        ctx += [(f"verif:{et}", plantilla_de_clima(surr, pipe.feature_names,
+                                                   pipe.X_template, rid))
+                for rid, et in CONTEXTOS]
 
     N, M, K = len(POLICY_STATE_FEATURES), pipe.policy_M, pipe.policy_K
     T = DECISION_YEARS
@@ -176,6 +183,9 @@ def main() -> int:
     ap.add_argument("--worker", type=int, default=None, help=argparse.SUPPRESS)
     ap.add_argument("--limit", type=int, default=None,
                     help="solo las primeras N políticas (prueba)")
+    ap.add_argument("--contextos", choices=("todos", "sow"), default="todos",
+                    help="'sow' omite los 3 contextos de verificación, que "
+                         "exigen los runs crudos en el zarr de entrenamiento")
     args = ap.parse_args()
 
     if args.worker is not None:
@@ -185,7 +195,8 @@ def main() -> int:
     # torch cada uno: es como corren las semillas del DPS y evita que se pisen.
     t0 = time.time()
     base = [sys.executable, __file__, "--pareto_dir", str(args.pareto_dir),
-            "--out", str(args.out), "--workers", str(args.workers)]
+            "--out", str(args.out), "--workers", str(args.workers),
+            "--contextos", args.contextos]
     if args.limit:
         base += ["--limit", str(args.limit)]
     procs = [subprocess.Popen(base + ["--worker", str(i)], env=os.environ.copy())

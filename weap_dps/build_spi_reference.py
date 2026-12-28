@@ -26,6 +26,14 @@ Una ventana de 52 semanas ya integra el ciclo anual completo, de modo que la
 serie está desestacionalizada por construcción y basta una gamma por ventana
 (el SPI clásico sobre datos mensuales necesita doce, una por mes calendario).
 
+OJO CON spi_48. La ventana de 208 semanas son 4 años, y el registro tiene 31:
+quedan 1405 acumulaciones, pero solo ~7,5 son INDEPENDIENTES. La gamma se ajusta
+igual y el índice queda bien definido, pero su incertidumbre de estimación es
+mucho mayor que la de spi_12, y bajo referencia MÓVIL el problema se agrava: una
+ventana de reajuste de 30 años contiene ~7,5 acumulaciones independientes de
+4 años. Un spi_48 móvil hay que leerlo como indicativo, no como un índice con la
+misma solidez estadística que el de 12 meses. Declararlo en el texto.
+
 Salida: data_weap/reference/spi_gamma.json — pequeño y estático, va al repo.
 
 Uso:
@@ -46,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 HIST = (Path(__file__).resolve().parents[2] / "WEAP_2_ZARR" / "results" /
         "training_data" / "historico_1985_2019" / "weap_weekly.zarr")
 OUT = Path(__file__).resolve().parents[1] / "data_weap" / "reference" / "spi_gamma.json"
-VENTANAS = {"spi_12": 52, "spi_24": 104}
+VENTANAS = {"spi_12": 52, "spi_24": 104, "spi_48": 208}
 
 
 def rolling_sum(v: np.ndarray, n: int) -> np.ndarray:

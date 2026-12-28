@@ -38,11 +38,35 @@ AZ, GR, RJ = "#3b6ea5", "#31a354", "#c0392b"
 
 
 # ── E1: cobertura del ensamble ───────────────────────────────────────────────
-def e1_ensamble():
+TX_E1 = {
+    "es": {"sup": "Etapa 1 — Ensamble de simulaciones WEAP–MODFLOW",
+           "bloques": "Bloques del ensamble (n={n})",
+           "clima": "Series climáticas · {k} runs con sequía impuesta",
+           "dem": "Demanda: población × superficie",
+           "xdem": "crecimiento poblacional", "ydem": "superficie agrícola",
+           "acc": "Número de acciones simultáneas por run",
+           "xacc": "acciones activas por run",
+           "comb": "{c} de 16 combinaciones\npresentes en el ensamble"},
+    "en": {"sup": "Stage 1 — WEAP–MODFLOW simulation ensemble",
+           "bloques": "Ensemble blocks (n={n})",
+           "clima": "Climate series · {k} runs with imposed drought",
+           "dem": "Demand: population × irrigated area",
+           "xdem": "population growth", "ydem": "irrigated area",
+           "acc": "Number of simultaneous actions per run",
+           "xacc": "active actions per run",
+           "comb": "{c} of 16 combinations\npresent in the ensemble"},
+}
+# Dataset por defecto: el de iter02 (949 runs), que es el vigente. El anterior
+# (_v3_900_fix2050, 900 runs) no incluye el bloque dps_proposal_iter1, o sea las
+# corridas del frente que se reinyectaron al entrenamiento.
+ZARR_E1 = HYD / "data" / "_v4_iter02" / "weap_weekly_merged.zarr"
+
+
+def e1_ensamble(lang: str = "es", zarr_path: Path = None, sufijo: str = ""):
+    T = TX_E1[lang]
     m = pd.read_csv(W2Z / "data" / "RunIDs_Q_full.csv", encoding="utf-8-sig")
     import zarr
-    z = zarr.open_group(str(HYD / "data" / "_v3_900_fix2050" / "weap_weekly_merged.zarr"),
-                        mode="r")
+    z = zarr.open_group(str(zarr_path or ZARR_E1), mode="r")
     zr = set(np.asarray(z["run_ids"][:]).astype(int).tolist())
     s = m[m.ID.isin(zr)]
 
@@ -54,7 +78,7 @@ def e1_ensamble():
     ax[0, 0].set_yticks(range(len(b))); ax[0, 0].set_yticklabels(b.index, fontsize=9)
     for i, v in enumerate(b.values):
         ax[0, 0].text(v + 6, i, str(v), va="center", fontsize=9)
-    ax[0, 0].set_title(f"Bloques del ensamble (n={len(s)})", fontsize=11, weight="bold")
+    ax[0, 0].set_title(T["bloques"].format(n=len(s)), fontsize=11, weight="bold")
     ax[0, 0].invert_yaxis(); ax[0, 0].set_xlim(0, b.max() * 1.15)
 
     # clima
@@ -63,7 +87,7 @@ def e1_ensamble():
     ax[0, 1].barh(range(len(c)), c.values, color=GR)
     ax[0, 1].set_yticks(range(len(c))); ax[0, 1].set_yticklabels(c.index, fontsize=7.5)
     n_seq = int(s.drought_severity.notna().sum())
-    ax[0, 1].set_title(f"Series climáticas · {n_seq} runs con sequía impuesta",
+    ax[0, 1].set_title(T["clima"].format(k=n_seq),
                        fontsize=11, weight="bold")
 
     # demanda: poblacion x area
@@ -83,8 +107,8 @@ def e1_ensamble():
             v = int(tab.values[i, j])
             ax[1, 0].text(j, i, v, ha="center", va="center", fontsize=9,
                           color="white" if v > tab.values.max() * .55 else "black")
-    ax[1, 0].set_xlabel("crecimiento poblacional"); ax[1, 0].set_ylabel("superficie agrícola")
-    ax[1, 0].set_title("Demanda: población × superficie", fontsize=11, weight="bold")
+    ax[1, 0].set_xlabel(T["xdem"]); ax[1, 0].set_ylabel(T["ydem"])
+    ax[1, 0].set_title(T["dem"], fontsize=11, weight="bold")
 
     # combinaciones de acciones
     A = ["desalacion_costera", "desalacion_completa", "nuevo_pozo_a_5km", "acuerdo"]
@@ -94,27 +118,40 @@ def e1_ensamble():
     ax[1, 1].bar(kk.index, kk.values, color=AZ)
     for i, v in zip(kk.index, kk.values):
         ax[1, 1].text(i, v + 5, str(v), ha="center", fontsize=9)
-    ax[1, 1].set_xlabel("acciones activas por run")
+    ax[1, 1].set_xlabel(T["xacc"])
     # El titulo describe lo que el panel MUESTRA. Que las 16 combinaciones esten
     # presentes es cierto pero no se ve aqui, asi que va como anotacion.
     n_comb = s3[["act_" + a for a in A]].astype(int).astype(str).agg("".join,
                                                                     axis=1).nunique()
-    ax[1, 1].set_title("Número de acciones simultáneas por run",
+    ax[1, 1].set_title(T["acc"],
                        fontsize=11, weight="bold")
     ax[1, 1].text(0.98, 0.94,
-                  f"{n_comb} de 16 combinaciones\npresentes en el ensamble",
+                  T["comb"].format(c=n_comb),
                   transform=ax[1, 1].transAxes, ha="right", va="top", fontsize=9,
                   bbox=dict(boxstyle="round,pad=0.4", fc="#f0f4f8", ec="#c8d4e0"))
     ax[1, 1].set_ylim(0, kk.max() * 1.18)
     for a_ in ax.ravel():
         a_.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("Etapa 1 — Ensamble de simulaciones WEAP–MODFLOW",
+    fig.suptitle(T["sup"],
                  fontsize=13, weight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.95])
-    fig.savefig(OUT_ENS / "E1_ensamble.png", dpi=160); plt.close(fig)
+    sal = OUT_ENS / f"E1_ensamble{sufijo}{'' if lang == 'es' else '_en'}.png"
+    OUT_ENS.mkdir(parents=True, exist_ok=True)
+    fig.savefig(sal, dpi=160); plt.close(fig)
+    print(f"  {sal}   ({len(s)} runs, {s.block.nunique()} bloques)")
 
 
 # ── E2: fidelidad del emulador ───────────────────────────────────────────────
+def _cabecera_eval():
+    """Checkpoint y numero de runs declarados por el propio log de evaluacion."""
+    txt = (HYD / "results" / "eval_metrics_detail.log").read_text(
+        encoding="utf-8", errors="replace")[:4000]
+    ck = re.search(r"Checkpoint:\s*(\S+)", txt)
+    rr = re.search(r"Runs evaluados:\s*\[([^\]]*)\]", txt)
+    n = len([x for x in rr.group(1).split(",") if x.strip()]) if rr else 0
+    return (ck.group(1) if ck else "?"), n
+
+
 def _leer_metricas():
     p = HYD / "results" / "eval_metrics_detail.log"
     bloque, filas = None, []
@@ -132,7 +169,41 @@ def _leer_metricas():
     return pd.DataFrame(filas)
 
 
-def e2_emulador():
+TX_E2 = {
+    "es": {"sup": "Etapa 2 — Fidelidad del emulador (rollout libre, {n} runs)",
+           "izq": "Distribución sobre {v} variables",
+           "der": "Por objetivo de decisión",
+           "x0": "KGE mediano por variable",
+           "y0": "% de las variables del bloque",
+           "x1": "KGE mediano", "umbral": " KGE = 0,5",
+           "bloques": {"Subterráneo": "Subterráneo", "Superficie": "Superficie"},
+           "pie": "Emulador iter02 (h512) sobre {n} corridas: 29 del diseño "
+                  "experimental y 10 del frente de Pareto. Cada barra es la mediana "
+                  "entre las variables que gobiernan ese objetivo."},
+    "en": {"sup": "Stage 2 — Emulator fidelity (free rollout, {n} runs)",
+           "izq": "Distribution across {v} variables",
+           "der": "By decision objective",
+           "x0": "median KGE per variable",
+           "y0": "% of the block's variables",
+           "x1": "median KGE", "umbral": " KGE = 0.5",
+           "bloques": {"Subterráneo": "Groundwater", "Superficie": "Surface"},
+           "pie": "iter02 emulator (h512) over {n} runs: 29 from the experimental "
+                  "design and 10 from the Pareto front. Each bar is the median "
+                  "across the variables governing that objective."},
+}
+# Variables que gobiernan cada objetivo. Se agregan igual que en la figura de
+# familias —mediana por variable entre runs, luego mediana entre variables— para
+# que ambas figuras digan el mismo numero.
+OBJ_PREFIJO = {"J1": ("SHAC_storage", "almacenamiento", "storage"),
+               "J2": ("AP_UnmetDemand", "déficit AP", "unmet demand"),
+               "J3": ("AGR_AnnualCropProduction", "valor agrícola", "crop value"),
+               "J4": ("AP_TransmissionLinks", "transmisión", "transmission"),
+               "J6": ("WF_Zvalue", "salinidad", "salinity")}
+
+
+def e2_emulador(lang: str = "es"):
+    T = TX_E2[lang]
+    _, n_runs = _cabecera_eval()
     d = _leer_metricas()
     v = d.groupby(["bloque", "var"]).kge.median().reset_index()
     fig, ax = plt.subplots(1, 2, figsize=(13, 5))
@@ -140,41 +211,47 @@ def e2_emulador():
     bins = np.linspace(-0.5, 1, 46)
     for b, col in (("Subterráneo", AZ), ("Superficie", GR)):
         x = v[v.bloque == b].kge.clip(-0.5, 1)
+        # Frecuencia relativa DENTRO de cada bloque: con 306 variables
+        # subterraneas y 90 de superficie, el conteo absoluto aplasta al segundo
+        # y sugiere que la superficie es marginal cuando es el bloque critico.
         ax[0].hist(x, bins=bins, alpha=0.62, color=col,
-                   label=f"{b}  (n={len(x)}, mediana {np.median(x):.3f})")
+                   weights=np.full(len(x), 100.0 / len(x)),
+                   label=f"{T['bloques'][b]}  (n={len(x)}, "
+                         f"{'mediana' if lang == 'es' else 'median'} "
+                         f"{np.median(x):.3f})")
     ax[0].axvline(0.5, color=RJ, ls="--", lw=1.2)
-    ax[0].text(0.5, ax[0].get_ylim()[1] * .95, " KGE = 0,5", color=RJ, fontsize=9)
-    ax[0].set_xlabel("KGE mediano por variable"); ax[0].set_ylabel("n de variables")
+    ax[0].text(0.5, ax[0].get_ylim()[1] * .95, T["umbral"], color=RJ, fontsize=9)
+    ax[0].set_xlabel(T["x0"]); ax[0].set_ylabel(T["y0"])
     ax[0].legend(fontsize=9, frameon=False)
-    ax[0].set_title(f"Distribución sobre {len(v)} variables", fontsize=11, weight="bold")
+    ax[0].set_title(T["izq"].format(v=len(v)), fontsize=11, weight="bold")
 
-    obj = {"J1 almacenamiento": 0.967, "J2 déficit AP": 0.723,
-           "J3 valor agrícola": 0.821, "J4 transmisión": 0.856,
-           "J6 salinidad": 0.776}
-    prev = {"J1 almacenamiento": 0.961, "J2 déficit AP": 0.760,
-            "J3 valor agrícola": 0.836, "J4 transmisión": 0.592,
-            "J6 salinidad": 0.769}
+    # Recalculado del log, sin comparacion contra la version sin corregir:
+    # aquella provenia de OTRA evaluacion y mezclarlas en una figura haria
+    # atribuir a iter02 numeros que no son suyos.
+    obj = {}
+    for k, (pref, es, en) in OBJ_PREFIJO.items():
+        sel = v[v["var"].str.startswith(pref)]
+        if len(sel):
+            obj[f"{k} {es if lang == 'es' else en}"] = float(sel.kge.median())
     y = np.arange(len(obj))
-    ax[1].barh(y + .19, list(obj.values()), height=.36, color=AZ, label="corregido")
-    ax[1].barh(y - .19, [prev[k] for k in obj], height=.36, color="#bbbbbb",
-               label="sin corregir")
+    ax[1].barh(y, list(obj.values()), height=.52, color=AZ)
     for i, k in enumerate(obj):
-        ax[1].text(obj[k] + .012, i + .19, f"{obj[k]:.3f}", va="center", fontsize=8.5)
+        ax[1].text(obj[k] + .012, i, f"{obj[k]:.3f}", va="center", fontsize=9)
     ax[1].set_yticks(y); ax[1].set_yticklabels(list(obj), fontsize=9.5)
     ax[1].axvline(0.5, color=RJ, ls="--", lw=1.2)
-    ax[1].set_xlim(0, 1.06); ax[1].set_xlabel("KGE mediano")
-    ax[1].legend(fontsize=9, frameon=False, loc="lower right")
-    ax[1].set_title("Por objetivo de decisión", fontsize=11, weight="bold")
+    ax[1].set_xlim(0, 1.06); ax[1].set_xlabel(T["x1"])
+    ax[1].set_title(T["der"], fontsize=11, weight="bold")
     ax[1].invert_yaxis()
     for a_ in ax:
         a_.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("Etapa 2 — Fidelidad del emulador (rollout libre, 113 runs de test)",
-                 fontsize=13, weight="bold")
-    fig.text(0.5, 0.005, "La corrección del corte en 2050 concentra su efecto en la "
-             "transmisión (0,592 → 0,856), que gobierna el costo J4.",
-             ha="center", fontsize=9, style="italic")
+    fig.suptitle(T["sup"].format(n=n_runs), fontsize=13, weight="bold")
+    fig.text(0.5, 0.005, T["pie"].format(n=n_runs), ha="center", fontsize=9,
+             style="italic")
     fig.tight_layout(rect=[0, 0.03, 1, 0.94])
-    fig.savefig(OUT_MLP / "E2_emulador.png", dpi=160); plt.close(fig)
+    sal = OUT_MLP / ("E2_emulador.png" if lang == "es" else "E2_emulador_en.png")
+    OUT_MLP.mkdir(parents=True, exist_ok=True)
+    fig.savefig(sal, dpi=160); plt.close(fig)
+    print(f"  {sal}   ({n_runs} runs, {len(v)} variables)")
 
 
 # ── E5: robustez ─────────────────────────────────────────────────────────────

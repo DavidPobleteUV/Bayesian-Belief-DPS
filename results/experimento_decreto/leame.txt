@@ -1,0 +1,428 @@
+EXPERIMENTO DEL DECRETO DE ESCASEZ — cuenca de Quilimari
+Carpeta creada el 2026-11-29. Reemplaza a results\decreto_gcm_seq\, que quedo
+vacia. Los resultados de otros experimentos (DPS/NSGA, tandas de octubre) NO
+entran aqui.
+
+
+1. QUE ES ESTE EXPERIMENTO
+==========================================================================
+
+`weap_dps/decreto_sequia.py` es un DPS simplificado: un observable, una regla
+explicita de dos parametros, sin red neuronal ni NSGA.
+
+    si <observable> < umbral  ->  la accion rige por D semanas; al vencer se
+                                  revisa.
+
+D es a la vez la VIGENCIA y el PERIODO DE REVISION, de modo que la regla se
+renueva sola mientras el indice siga bajo el umbral. El decreto chileno fija
+D = 26 semanas y el umbral en -1.04 (15% de excedencia en la normal estandar;
+el decreto no se define formalmente por SPI, esta es su operacionalizacion).
+
+Corre en minutos con --workers 5. No confundir con las variantes del DPS
+completo (control_spi12, tipo2_spi24, tipo3_pozos), que son NSGA de ~12 h.
+
+
+2. LOS 8 CASOS
+==========================================================================
+
+Factorial 2^3: referencia del SPI x umbral x vigencia. Accion: el Acuerdo
+agro->AP. Observable: SPI12.
+
+  caso | referencia SPI | umbral            | vigencia D
+  -----+----------------+-------------------+------------------
+    1  | historica      | -1.04 (decreto)   | 26 sem (decreto)
+    2  | movil          | -1.04             | 26 sem
+    3  | historica      | libre             | 26 sem
+    4  | movil          | libre             | 26 sem
+    5  | historica      | -1.04             | libre
+    6  | movil          | -1.04             | libre
+    7  | historica      | libre             | libre
+    8  | movil          | libre             | libre
+
+"Libre" = no se fija el valor del decreto y se lee la dimension entera de la
+superficie: una fila, una columna o la superficie completa. El caso 1 es el
+decreto tal como esta escrito; el caso 8 es el optimo sin restriccion.
+
+Los ocho NO se corren por separado: salen de DOS superficies (umbral x D), una
+por referencia del SPI. Cada caso es una lectura de esas superficies, asi que
+las comparaciones entre casos son exactas por construccion y no entre corridas
+distintas. La grilla incluye -1.04 y 26 EXACTOS para que los casos del decreto
+sean celdas identificadas.
+
+Las dos referencias del SPI:
+  historica  gamma del registro 1989-2020, fija para todo el horizonte. Es la
+             misma que usa el DPS completo, de modo que el experimento y el
+             frente hablan del mismo indice.
+  movil      la gamma se reajusta en 2030, 2040 y 2050 con los 30 anios
+             previos, empalmando registro observado y futuro simulado del
+             propio escenario. Bajo un clima que se seca, re-estandarizar
+             convierte la sequia en la nueva normalidad y el gatillo dispara
+             MENOS con el tiempo.
+
+ESTADO: solo existen los casos 1 a 4.
+  superficie_spi12_historica.npz   52 umbrales x D=26   -> casos 1 y 3
+  superficie_spi12_movil.npz       52 umbrales x D=26   -> casos 2 y 4
+La mitad de vigencia libre (casos 5 a 8) no esta calculada: `--duraciones` toma
+26 por omision y no se le paso otra cosa. Faltan dos corridas, una por
+referencia, barriendo varios D.
+
+
+3. LAS VARIANTES DE OBSERVABLE DE LA OBRA
+==========================================================================
+
+Experimento DISTINTO del factorial de arriba, y con numeracion propia que NO
+usa numeros de caso, justamente para no chocar con la tabla. Aqui hay DOS
+palancas: el Acuerdo agro->AP, siempre por SPI12, y la desaladora completa,
+cuyo observable es lo que varia. Grilla de 11 x 11 = 121 celdas, umbrales
+emparejados por cuantiles de la propia distribucion simulada de cada indice
+(intensidades 1, 5, 10, 15, 25, 35, 50, 65, 80, 90, 97%), de modo que son
+comparables entre si.
+
+  obra_spi48_fija.npz        obra por SPI48, referencia historica
+  obra_spi48_movil.npz       obra por SPI48, referencia movil
+  obra_bsat_fija.npz         obra por bsat (espesor saturado), ref. historica
+  obra_bsat_movil.npz        obra por bsat, referencia movil
+  obra_sgi.npz               obra por SGI, grilla de 8 valores (ver nota)
+  obra_spi48_o_sgi.npz       gatillo COMBINADO: min(SPI48, SGI) < umbral
+
+  control_bsat_solo_acuerdo_movil.npz
+      El Acuerdo con referencia movil y la obra con referencia FIJA. Aisla la
+      contribucion del Acuerdo sola. Es el archivo que antes se llamaba
+      caso3_bsat_movil_obrafija.npz, de cuando `bsat` todavia ignoraba el
+      argumento `modo`.
+
+  grilla_valores_spi48_fija.npz / _movil.npz
+      Los valores del indice en cada revision, sin acciones. De aqui salen los
+      cuantiles que definen las grillas emparejadas.
+
+Los observables:
+  SPI48  acumulado de precipitacion de 208 semanas, estandarizado. Un FLUJO.
+  bsat   espesor saturado promediado entre 3 pozos sobre su media historica,
+         en metros sobre metros, centrado en 1.0. Un STOCK, razon fisica, asi
+         que EXTRAPOLA.
+  SGI    el mismo acuifero llevado a unidades de SPI: percentil empirico de la
+         profundidad media de la ventana, transformado al cuantil normal
+         (Bloomfield y Marchant 2013). Umbral transferible a otra cuenca, pero
+         NO EXTRAPOLA: `np.interp` satura y el indice se queda pegado en
+         Phi^-1(1e-6) = -4.7534 en el 19.1% de las revisiones. Por eso los
+         cuantiles 1, 5, 10 y 15% son todos el piso y la grilla colapsa de 11
+         valores a 8. Usa 2 pozos, no 3: su constructor rechaza el pozo con
+         85.5% de relleno.
+
+El gatillo combinado se implementa como O logica con UN umbral unico,
+min(SPI48, SGI) < umbral. Solo es legitimo porque ambos estan en la misma
+escala estandarizada; con `bsat`, centrado en 1.0, el minimo lo pondria
+siempre el SPI y quedaria inoperante.
+
+
+4. SENSIBILIDADES Y VERIFICACIONES
+==========================================================================
+
+  sens_capex2500_spi48.npz / sens_capex2500_spi48_o_sgi.npz
+      CAPEX a 2500 / 1875 USD por (m3/dia), +25% sobre lo vigente,
+      conservando el cociente 0.75 de economia de escala para no mezclar nivel
+      con pendiente. El 2500 es el techo de planta pequena de Ghaffour,
+      Missimer y Amy (2013) Desalination 309:197-207, seccion 6.2. J4 NO es
+      comparable en nivel con las demas corridas; lo comparable es la forma.
+      No se corrio el extremo barato (1299, dato chileno del CNR 2021):
+      abaratar la planta la construye antes y solo refuerza la meseta.
+
+  sens_area100.npz
+      Area agricola al 100% en vez del 85%. Disparos y anio de construccion
+      bit-identicos; solo se mueven J3 y J7, mecanicamente.
+
+  verif_nunca_dispara.npz
+      Celda de control con el umbral fuera de rango, para comprobar que el
+      gatillo que no dispara reproduce el caso cero.
+
+  caso_cero_sin_acciones.csv
+      COPIA de results\caso_cero_gcm_seq.csv. Referente sin ninguna accion.
+      Es copia y no traslado porque otros analisis lo referencian donde esta.
+
+  logs\serie_*.txt
+      Bitacoras de cada tanda, con marca de tiempo por celda.
+
+
+5. LOS OBJETIVOS QUE SE REVISAN
+==========================================================================
+
+El emulador calcula 8 objetivos y los guarda todos, pero el analisis del
+decreto usa CUATRO. Todos en convencion de MINIMIZACION, por eso J3 y J7
+aparecen con signo negativo: maximizar valor es minimizar -valor.
+
+  J2  J2_unmet_ap      deficit de agua potable acumulado en los 33 anios  m3
+  J4  J4_supply_cost   costo de suministro, CAPEX + OPEX, NPV al 10%      CLP
+  J3  J3_agri_value    valor de produccion agricola, NPV al 10% (negativo) CLP
+  J7  J7_agri_labor    trabajo agricola, SIN descontar (negativo)  jornadas/ano
+
+UNIDADES, QUE ES FACIL EQUIVOCARSE. J3 y J4 estan en CLP en los archivos, no en
+USD (`cost_calculator.py:9-10`). Para presentar se dividen por 980 CLP/USD y
+por 1e6: `musd = x / USD_CLP_RATE / 1e6`. Un J4 de 5.25e10 en el archivo son
+52.450 millones de CLP, o sea 53.5 MUSD, NO 52.450 MUSD. J7 son jornadas/ano
+promedio del horizonte, sin descontar, y su rango de validacion es
+[3.000, 12.000] (`config_weap.py:229`).
+
+J2 y J4 forman el intercambio central, servicio contra costo. J3 y J7 son la
+contraparte agricola del Acuerdo: el agua que se traspasa a agua potable sale
+de riego, y sin estos dos objetivos el Acuerdo apareceria gratis. Los factores
+de jornadas son de Poblete et al. (2025), 2.5 jornadas por tonelada metrica.
+
+POR QUE SE NECESITAN LOS DOS, Y NO UNO. No son el mismo numero en otra unidad,
+porque su contabilidad difiere en un termino:
+
+    J3 = produccion x precio + volumen cedido x tarifa_agricultor
+    J7 = produccion x factor_empleo
+
+J3 ACREDITA el pago que recibe el agricultor; J7 no tiene ese termino. El
+dinero compensa al propietario pero no emplea a nadie: el predio queda indemne
+en caja y deja de contratar cosecha. Eso se mide en la grilla de 121 celdas:
+J7 varia 18 a 19% entre celdas y J3 solo 2 a 4%. La misma politica que casi no
+mueve el valor agricola hunde el empleo, y ese contraste es un resultado, no
+ruido.
+
+J7 ES EL UNICO OBJETIVO QUE LE PONE PRECIO AL ACUERDO. Barriendo el umbral del
+Acuerdo de lo mas estricto a lo mas laxo (9 a 769 disparos de 792), en
+obra_spi48_fija:
+
+  u_Acuerdo  disparos  J7 jornadas/ano  J3 MUSD  J2 Mm3  J4 MUSD
+    -3.048         9             5809     55.0  0.4339     59.9
+    -1.040       190             5591     54.9  0.3450     57.1
+     1.457       769             4956     54.7  0.0172     45.1
+
+J2 baja 96%, J4 baja 25%, J3 baja 0.4% —nada, porque el credito del pago lo
+absorbe— y J7 baja 14.7%, o sea 853 jornadas/ano.
+
+CUIDADO CON LA CURVA DE J3. Sobre todo el eje de umbrales J3 se mueve 0.55%,
+que es MENOS que la fidelidad del emulador en produccion agricola (+-0.5%
+contra WEAP). La curva entera cabe en su propia banda de error y su forma sube
+y baja —20 cambios de signo en la primera diferencia, R2 contra una recta de
+0.36, mientras J4 y J7 son monotonos con R2 de 0.97—. No se debe interpretar
+esa forma. El residuo correlaciona +0.687 entre las dos referencias, asi que
+parte de la ondulacion es estructural y no ruido: J3 es NPV descontado al 10% y
+J7 no se descuenta, de modo que correr el umbral cambia CUANDO se activa el
+Acuerdo y eso mueve J3 sin mover J7. El panel d de fig1 lleva dibujada la banda
+de +-0.5% para que esto se vea. En el espacio (J2, J4, J3) el
+Acuerdo DOMINA: mejora el servicio, abarata el suministro y casi no toca el
+valor agricola, asi que el optimo se va siempre al umbral mas laxo. Y en efecto
+las ocho celdas optimas de la seccion 7 estan TODAS en u_Acuerdo = 1.457.
+
+Sin J7 el Acuerdo apareceria como una medida sin contraparte. Con J7 el
+intercambio existe y es distributivo: el agua la paga el empleo de temporada, no
+el propietario. Esa es la razon de fondo para llevar los cuatro objetivos y no
+dos.
+
+Dos salvedades que hay que declarar al publicar: (a) J7 va como DIAGNOSTICO, no
+optimizado, igual que J1 y J6, y sin descontar, porque descontar empleo al 10%
+haria que un trabajo perdido en 2055 valga 3% de uno en 2027; (b) mientras el
+precio del palto sea constante, J3 y J7 son colineales por construccion y J7 es
+una re-expresion en unidad politica, no una medicion independiente. Se separan
+de verdad al sensibilizar el precio, o si el factor de empleo difiriera entre
+las 6 zonas agricolas o entre goteo y microaspersion.
+
+NO se usan J51 ni J52. Eran dos lecturas alternativas del mismo servicio que ya
+mide J2 —J51 cuenta semanas en falla, J52 mide el peor ano— y el umbral
+J5_FAILURE_THRESHOLD_FRAC = 0.10 con que J51 marca una semana no es un estandar
+de servicio, lo que invitaba a leerlo como si lo fuera.
+
+Tampoco se usan J1 (almacenamiento del acuifero) ni J6 (salinidad costera).
+Siguen guardados en los archivos.
+
+ORDEN EN LOS ARCHIVOS. `por_escenario` tiene forma (celdas, 12 mundos, 8
+objetivos) y el eje de objetivos va en este orden FIJO, que no es el orden de
+uso:
+
+    indice 0  J1_gw_storage
+    indice 1  J2_unmet_ap          <- se usa
+    indice 2  J3_agri_value        <- se usa
+    indice 3  J4_supply_cost       <- se usa
+    indice 4  J51_mean_town_fail
+    indice 5  J52_worst_year_frac
+    indice 6  J6_coastal_salinity
+    indice 7  J7_agri_labor        <- se usa
+
+`tabla` trae los mismos 8 ya colapsados a punto robusto, con nombre, en las
+columnas que lista la clave `columnas`. Indexar por nombre y no por posicion.
+
+
+6. CONFIGURACION COMUN A TODAS LAS CORRIDAS
+==========================================================================
+
+  DPS_CIERRE=1            DPS_SOW_SOLO_CLIMA=1    DPS_ROBUSTEZ=semidesv
+  DPS_BSAT=1              DPS_TORCH_THREADS=1     DPS_CAP_CONTINUA=1
+  DPS_CAPEX_FORMA=afin    DPS_ESTADO_SEPARADO=0   DPS_CLIMATE_SET=gcm_seq
+  DPS_SOW_POP_SET=0.005
+  DPS_BSAT_REF  = data_weap\reference\bsat_ratio_w208.json
+  DPS_SGI_W_REF = data_weap\reference\sgi_quantiles_w208.json
+
+Las dos referencias a 208 semanas igualan la ventana de los dos indicadores de
+acuifero con la del SPI48; sin eso la comparacion mezclaria observable con
+ventana.
+
+Punto robusto: media + 1.4 x semidesviacion sobre los 12 mundos. Ese colapso
+esconde la dispersion entre mundos, que es justo lo que le da valor a una regla
+condicional, asi que para eso se usa `por_escenario` y no `tabla`.
+
+Ensamble `gcm_seq`: 12 mundos = 8 GCM [0,45,63,9,27,18,36,54] + 4 sequias
+sinteticas de 10 anios [526,693,779,882].
+
+Horizonte: t0 = 676, 66 decisiones de 26 semanas, 33 anios de analisis,
+descuento 10%, 980 CLP/USD.
+
+
+7. RESULTADO PRINCIPAL
+==========================================================================
+
+En las cuatro variantes de observable el optimo de servicio es una MESETA donde
+la obra dispara en las 792 revisiones (12 mundos x 66 decisiones), o sea que se
+construye en 2027 pase lo que pase, con J2 = 0 exacto.
+
+Con techo de deficit de 0.10 Mm3 por mundo, contra el referente "construir en
+2027 siempre" (53.5 MUSD de media entre mundos):
+
+  observable            mejor regla unica    vision perfecta
+  SPI48                       -2.7%              -31.0%
+  bsat                        -2.6%              -32.8%
+  SGI                         -3.2%              -24.7%
+  SPI48 O SGI                 -2.8%              -24.7%
+
+Mejorar el OBSERVABLE no cierra la brecha. El gatillo combinado mejora el
+servicio entre 10 y 29% a umbral fijo, y logra una mejora de Pareto en el
+umbral -1.536 (J2 -20.3% y J4 -1.6% a la vez), pero sigue capturando 2.8 de
+24.7 puntos disponibles. La limitacion es la FORMA de la regla: un umbral unico
+que construye y se olvida no discrimina entre mundos.
+
+Los tres ejes de sensibilidad lo confirman:
+  demanda      area 0.85 vs 1.00: disparos y anio de obra bit-identicos.
+  CAPEX caro   +25%: la meseta no se rompe, la celda optima es identica, la
+               captura sube de 2.7 a 3.2% mientras la vision perfecta sube de
+               31.0 a 35.8%. La fraccion capturada queda igual.
+  CAPEX barato no se corre: construye antes y refuerza la meseta.
+
+ADVERTENCIA AL PRESENTAR ESTO. La respuesta depende de un estandar de servicio
+que el modelo no tiene. Con techo 0 construyes ya; con techo 0.25 Mm3 no
+construyes nada y ahorras 44% (50% con CAPEX caro); entre 0.10 y 0.25 la
+respuesta se invierte sin termino medio. "La meseta de construir ya es casi
+gratis" es casi optima SOLO para esta clase de regla, lo que es distinto de ser
+la conclusion.
+
+
+8. EL ACUERDO DECRETADO, Y EL TOPE POR CONEXION   (30-11-2026)
+==========================================================================
+
+8.1 TARIFA DECRETADA: 1000 + 200 en vez de 1200 + 300
+---------------------------------------------------------------------------
+  obra_spi48_fija_decretado.npz   vs   obra_spi48_fija.npz
+
+Los 1200 CLP/m3 al agricultor suponen ADHESION VOLUNTARIA, y por eso tienen que
+superar el costo de oportunidad del palto, que el modelo estima en ~1040. El
+supuesto institucional cambio: el traspaso lo DECRETA la autoridad, asi que la
+tarifa deja de competir con el cultivo y pasa a ser una compensacion fijada, que
+puede quedar por debajo del costo de oportunidad. HAY QUE DECLARAR CUAL DE LOS
+DOS INSTRUMENTOS SE MODELA: no es el mismo numero con otro valor, es otro
+instrumento.
+
+  J2 y J7   IDENTICOS bit a bit, diferencia relativa maxima 0.000e+00 en las
+            121 celdas y los 12 mundos. Es la verificacion del experimento: la
+            tarifa mueve precios y no volumenes, porque el orden de despacho del
+            cierre determinista esta escrito a mano y no se deriva de los costos.
+  J4        baja 1.56% en promedio de la rejilla, hasta 1.91 MUSD en la celda mas
+            agresiva.
+  J3        baja 1.02%.
+
+EL RESULTADO QUE IMPORTA: a 1000 la curva de J3 se vuelve legible. Barriendo el
+umbral del Acuerdo (11 valores, de 9 a 769 disparos):
+
+  con 1500 (vigente)    rango 0.43% del nivel, 4 CAMBIOS DE SIGNO en 10 tramos
+  con 1200 (decretado)  rango 2.75% del nivel, 0 cambios de signo, monotona
+
+Con 1200 al agricultor el pago casi cancela la perdida de produccion y J3 queda
+plana con ruido encima, dentro de la fidelidad del emulador (+-0.5%). A 1000 el
+termino de produccion domina y J3 ordena correctamente: mas Acuerdo, menos valor
+agricola. Recien ahi J3 y J4 dejan de ser casi redundantes, y la banda de error
+que habia que dibujar en la figura 1 deja de hacer falta.
+
+8.2 EL TOPE DE 25 L/s POR CONEXION NO TIENE HOLGURA
+---------------------------------------------------------------------------
+Se probo liberarlo (`DPS_ACUERDO_CAP_LPS=0`). El volumen cedido, J3 y J7 quedan
+IDENTICOS: 0.6106 Mm3/anio y 4984 jornadas/anio. La variable llega bien al cierre
+(comprobado), y en procesos separados da lo mismo.
+
+Caudal que alcanza cada enlace SIN tope, L/s, media de 12 mundos:
+
+  Pichidangui    p90 16.7   max 24.6        LosMaquis      max 1.0
+  Quilimari      p90 10.1   max 11.4        JuntaTilama    max 0.7
+  ElEsfuerzo     p90  1.6   max  5.8        resto          max <0.2
+
+El maximo global sin tope es 24.6 L/s contra una convencion de 25: la convencion
+queda justo por encima del techo fisico, de modo que no es una restriccion
+activa aunque lo parezca. Lo que decide el resultado es el cupo del acuifero de
+Q09 —la entrega iguala el cupo en el 31.9% de las semanas, 23.7 a 46.6 entre
+mundos— y el resto del tiempo la demanda residual que el pozo propio no cubrio.
+En Q01, Q05 y Q06 el cupo nunca se agota.
+
+CORRIGE UNA ESTIMACION ANTERIOR de 7.14 Mm3 de potencial. Ese calculo comparaba
+la demanda insatisfecha de cada localidad contra el cupo COMPLETO del acuifero,
+pero el cierre AGOTA ese cupo entre niveles de preferencia, asi que la holgura
+medida ya estaba gastada. Y el "Pichidangui supera 25 L/s en 18.1% de las
+semanas" era la DEMANDA en la etapa del Acuerdo, no lo que el Acuerdo podia
+entregar.
+
+CONCLUSION: el tope por conexion no sirve como palanca de DPS. Para darle mas
+agua al Acuerdo habria que tocar el cupo del acuifero, que si es fisico.
+
+8.3 LA CORRECCION DE PRODUCCION, IMPLEMENTADA Y EN REPOSO
+---------------------------------------------------------------------------
+Si el Acuerdo alguna vez entregara mas, el emulador seria CIEGO a su costo
+agricola, por dos razones independientes:
+
+  - El tope se aplica DESPUES de la prediccion del emulador, cuyo vector de
+    entrada es identico con tope o sin tope. En cost_calculator eso parte los
+    objetivos: `volumen_acuerdo_anual` lee las columnas de enlace, que el cierre
+    SI reescribe (el pago a J3 y el costo a J4 escalan), y
+    `_produccion_anual_short_ton` lee AGR_AnnualCropProduction, que el cierre NO
+    toca (produccion y J7 no se mueven).
+  - `q_acuerdo` toma solo los valores 0 y 1 en el entrenamiento: es un
+    interruptor, no una magnitud, asi que subirlo seria extrapolacion.
+
+Queda implementada una correccion lineal, APAGADA por omision para no alterar
+nada ya calculado: `DPS_ACUERDO_K` y `ACUERDO_CAP_NOMINAL_LPS` en config_weap,
+`exceso_acuerdo_anual()` en cost_calculator, y la resta dentro de
+`_produccion_anual_short_ton` para que J3 y J7 compartan la serie corregida.
+
+  k = 1023 short ton / Mm3 = 2320 jornadas / Mm3
+
+Medida apagando y encendiendo act_acuerdo en los mismos 12 mundos, SOLO en las
+zonas Q05 y Q06, las unicas donde el mecanismo se verifica (baja el agua, baja
+la produccion); dan 1005 y 1092 por separado. Verificado que no genera exceso
+fantasma y que con k=0 los objetivos son bit a bit los anteriores.
+
+NO SE USA LA PENDIENTE GLOBAL DE CUENCA (1188) porque esta contaminada: cuatro
+zonas (Q01, Q02, Q03, Q04) SUBEN su entrega de agua 0.4-1.8% y aun asi bajan su
+produccion 0.3-7.5%, consistente en 12 de 12 mundos. No puede ser respuesta
+fisica al agua. Es confusion de entrenamiento: el Acuerdo se uso en los
+escenarios secos, asi que act_acuerdo quedo correlacionado con la sequia misma y
+el emulador descuenta parte de eso de la produccion de todas las zonas. Son el
+15% de la perdida total.
+
+DOS TRAMPAS PARA QUIEN RETOME ESTO:
+  - La produccion esta indexada por ZONA agricola (Agricola_Q01..Q06), NO por
+    SHAC. El mapeo sale de AGR_SD_<zona>__DemAGRO_SHAC_<shac>: Q01<-Q01 (el
+    unico 1:1), Q02<-Q02,Q03,Q05, Q03<-Q04, Q04<-Q06,Q07,Q08, Q05<-Q09,
+    Q06<-Q09.
+  - Dos familias de columnas en unidades distintas, error de 604800x: los
+    enlaces del Acuerdo estan en m3/SEMANA, AGR_SD esta en m3/s.
+
+
+9. LO QUE QUEDA PENDIENTE
+==========================================================================
+
+  - Casos 5 a 8: barrer D, dos corridas.
+  - Rehacer la figura 1 con la tarifa decretada: la banda de error de J3 ya no
+    hace falta, la curva es monotona.
+  - Cola parametrica para la CDF empirica del SGI, que es lo que lo haria
+    extrapolar. Decision de metodo.
+  - PRESENTATION_OUTLINE.md, laminas 13-14: todavia describen mal el decreto.
+  - Si los 5 anios de espera cuentan desde el compromiso o desde la puesta en
+    servicio.
+  - Res. 1331/2022 esta derogada (Res. 2673 EXENTA, 08-AGO-2025; su Resuelvo 5
+    fue modificado por Res. 3977 EXENTA, D.O. 10-01-2024).

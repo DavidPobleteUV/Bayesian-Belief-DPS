@@ -20,6 +20,7 @@ from weap_dps.config_weap import (
     SPIN_UP_YEARS, DECISION_YEARS, WARMUP_WEEKS, WEEKS_PER_YEAR,
     N_WEEKS_HORIZON, j4_calibration_factor, DPS_WATERFALL,
     POLICY_STATE_FEATURES, N_STATE_FEATURES, OBJ_OPT_IDX, DPS_BALANCE,
+    DPS_CIERRE, SUPPLY_PREFS_CSV, WELL_PARAMS_CSV, TOP_RASTER_NPY, PERDIDAS_CSV,
 )
 from weap_dps.balance_correction import apply_balance_correction, K_BALANCE
 from weap_dps.mlp_surrogate import MLPSurrogate
@@ -110,15 +111,74 @@ class PipeWEAP:
         self.target_names_gw   = self.surrogate.target_names_gw
         self.target_names_surf = self.surrogate.target_names_surf
 
-        # .3 waterfall: allocator construido una sola vez (mapping town->links)
+        # Reparto entre fuentes. El asignador se construye una sola vez, porque lo
+        # caro es el mapeo localidad -> columnas, y el cierre determinista lo REUSA.
+        #
+        # Con DPS_CIERRE el asignador se arma con la configuracion que se valido
+        # —orden de despacho leido de WEAP, perdidas de nodo y de enlace, topes de
+        # cuenca y objetivo por perdidas— y el reparto lo hace el cierre. Sin el, se
+        # mantiene la cascada de merito con los defaults, que es lo que corria antes.
         self.waterfall = None
+        self.cierre = None
         if DPS_WATERFALL:
             from weap_dps.waterfall_alloc import WaterfallAllocator
-            self.waterfall = WaterfallAllocator(
-                self.surrogate, self.feature_names, self.target_names_surf,
-            )
-            logger.info(".3 WATERFALL enabled — J4 uses well-anchored cascade "
-                        "(%d towns mapped)", len(self.waterfall.towns))
+            if DPS_CIERRE:
+                self.waterfall = WaterfallAllocator(
+                    self.surrogate, self.feature_names, self.target_names_surf,
+                    compartir_obra=True, tope_camiones=True, objetivo="perdidas",
+                    orden_weap_csv=SUPPLY_PREFS_CSV, perdidas_csv=PERDIDAS_CSV,
+                    compartir_acuerdo=False, topes_de_cuenca=True,
+                )
+                from weap_dps.cierre_determinista import CierreDeterminista
+                self.cierre = CierreDeterminista(
+                    self.waterfall, WELL_PARAMS_CSV, PERDIDAS_CSV, TOP_RASTER_NPY,
+                    SUPPLY_PREFS_CSV)
+                logger.info("CIERRE DETERMINISTA activo — J4 usa el reparto derivado "
+                            "de la demanda y del estado subterraneo del MLP "
+                            "(%d localidades)", len(self.waterfall.towns))
+            else:
+                self.waterfall = WaterfallAllocator(
+                    self.surrogate, self.feature_names, self.target_names_surf,
+                )
+                logger.info(".3 WATERFALL enabled — J4 uses well-anchored cascade "
+                            "(%d towns mapped)", len(self.waterfall.towns))
+
+    def repartir(self, gw_denorm: np.ndarray, surf_denorm: np.ndarray,
+                 X_used: np.ndarray, X_scen: np.ndarray) -> np.ndarray:
+        """Reparto entre fuentes ANTES de costear los objetivos.
+
+        Vive aqui y no en cada `simulation` porque hay DOS implementaciones de
+        `simulation` —esta y la de `RobustPipeWEAP`, que es la que usa el DPS— y
+        tenerlo duplicado ya hizo que divergieran: el cierre determinista se conecto
+        en una y la otra siguio con la cascada sin que nada fallara.
+
+        Con el cierre NO se aplica la correccion de balance: el cierre cumple
+        `D/(1-LossRate) = fuentes + deficit` por construccion y escalarlo encima
+        corrige dos veces.
+        """
+        if self.cierre is not None:
+            return self.cierre.resolver(gw_denorm, surf_denorm, X_used)
+        if self.waterfall is not None:
+            surf_denorm = self.waterfall.apply(surf_denorm, X_used)
+        return self.correct_balance(surf_denorm, X_scen)
+
+    def factor_j4(self, actions_history) -> float:
+        """Calibracion de J4 segun cuantas obras enciende la politica.
+
+        Corrige el sesgo de la CASCADA, que sub-predice el volumen de respaldo y cada
+        vez mas con el numero de obras (1.17 con cero, 2.07 con tres o mas). El cierre
+        determinista no tiene ese sesgo —0.961 fuera de muestra— de modo que aplicarlo
+        inflaria J4 y penalizaria justo a las politicas con mas obras, que es el
+        trade-off que el frente debe resolver.
+        """
+        if self.cierre is not None:
+            return 1.0
+        n_act = 0
+        ah = actions_history
+        if ah is not None and len(ah):
+            ah = np.asarray(ah)
+            n_act = int((ah[:, :len(ACTION_NAMES_BINARY)] > 0.5).any(axis=0).sum())
+        return j4_calibration_factor(n_act)
 
     def correct_balance(self, surf_denorm: np.ndarray, X_scen: np.ndarray) -> np.ndarray:
         """Aplica la corrección de balance si está habilitada (DPS_BALANCE)."""
@@ -274,14 +334,8 @@ class PipeWEAP:
             gw_denorm   = self.surrogate.denormalize_y(result["gw"],     kind="gw")
             surf_denorm = self.surrogate.denormalize_y(result["surface"], kind="surface")
 
-            # .3 waterfall: reemplaza desal/aduccion/pozo/camiones por la cascada
-            # well-anclada (y anula Acuerdo) ANTES de costear J4.
-            if self.waterfall is not None:
-                surf_denorm = self.waterfall.apply(surf_denorm, result["X_used"])
-
-            # Balance: el surrogate entrega 0.826 del suministro observado.
-            # Se restaura ANTES de costear, no despues con un factor sobre J4.
-            surf_denorm = self.correct_balance(surf_denorm, X_scen)
+            surf_denorm = self.repartir(gw_denorm, surf_denorm, result["X_used"],
+                                        X_scen)
 
             objs = compute_objectives(
                 ap_demand_m3s=self._ap_demand(X_scen),
@@ -306,14 +360,7 @@ class PipeWEAP:
         # 2.07 con 3+). Un escalar único favorecería sistemáticamente a las
         # políticas con muchas acciones (las caras), así que el factor se elige
         # según cuántas acciones enciende ESTA política.
-        n_act = 0
-        ah = result.get("actions_history")
-        if ah is not None and len(ah):
-            ah = np.asarray(ah)
-            n_bin = len(ACTION_NAMES_BINARY)
-            # una acción cuenta como activa si se enciende en algún año
-            n_act = int((ah[:, :n_bin] > 0.5).any(axis=0).sum())
-        cal = j4_calibration_factor(n_act)
+        cal = self.factor_j4(result.get("actions_history"))
 
         J = [
             -J_mean[0],                           # J1 GW storage (max → neg)
@@ -323,6 +370,7 @@ class PipeWEAP:
              J_mean[4],                           # J51 semanas de falla, promedio por pueblo
              J_mean[5],                           # J52 peor año (déficit/demanda)
              J_mean[6],                           # J6 salinidad costera (min)
+            -J_mean[7],                           # J7 trabajo agricola (max → neg)
         ]
         self.last_all_objectives = np.array(J, dtype=float)
         J = [

@@ -61,3 +61,22 @@ data_weap_iter*/
 # ===== Logs de corridas =====
 logs_*.log
 *.log
+
+# ===== Stderr de corridas =====
+# Mismo criterio que *.log de arriba. Los logs_iter02_seed*.err pesan 189 MB
+# cada uno, sobre el limite de 100 MB por archivo de GitHub, asi que ademas
+# de inutiles harian fallar el push.
+*.err
+
+# ===== Logs de experimentos dentro de results/ =====
+# Son stdout/stderr crudos de los lanzadores, no resultados. Suman ~390 MB.
+results/**/logs/
+
+# ===== Artefactos regenerables del emulador, en cualquier subcarpeta =====
+# Las reglas de mas arriba solo cubrian data_weap/ en su raiz. Estos mismos
+# archivos reaparecen por cada iteracion del modelo (iter01_h256, iter02_h512,
+# v5_completo_h512, ...) y se regeneran desde el repo del emulador.
+data_weap/**/X_template.npz
+data_weap/**/scalers_weap.npz
+data_weap/**/transform_params_weap.npz
+data_weap/train_subset*.zarr/

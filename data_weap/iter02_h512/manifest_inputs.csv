@@ -1,0 +1,725 @@
+column,role,Use?,timestep,agg,AR,Lag,source,Type,Weigth_type,transform,notes,status
+AGR_AnnualCropProduction__Agricola_Q01\Frutales\Palto\Goteo,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q01\Frutales\Palto\Microaspersion,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q02\Frutales\Palto\Goteo,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q02\Frutales\Palto\Microaspersion,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q03\Frutales\Palto\Goteo,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q03\Frutales\Palto\Microaspersion,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q04\Frutales\Palto\Goteo,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q04\Frutales\Palto\Microaspersion,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q05\Frutales\Palto\Goteo,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q05\Frutales\Palto\Microaspersion,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q06\Frutales\Palto\Goteo,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_AnnualCropProduction__Agricola_Q06\Frutales\Palto\Microaspersion,target,,annual,,,,WEAP,Agriculture,1,yes,Annual crop production,ok
+AGR_Area__Agricola_Q01\Frutales\Palto\Goteo,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q01\Frutales\Palto\Microaspersion,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q02\Frutales\Palto\Goteo,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q02\Frutales\Palto\Microaspersion,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q03\Frutales\Palto\Goteo,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q03\Frutales\Palto\Microaspersion,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q04\Frutales\Palto\Goteo,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q04\Frutales\Palto\Microaspersion,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q05\Frutales\Palto\Goteo,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q05\Frutales\Palto\Microaspersion,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q06\Frutales\Palto\Goteo,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_Area__Agricola_Q06\Frutales\Palto\Microaspersion,input,,annual,,,,WEAP,Agricultural area,1,yes,Agricultural area,ok
+AGR_SD_Q01__DemAGRO_SHAC_Q01_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q02__DemAGRO_SHAC_Q02_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q02__DemAGRO_SHAC_Q03_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q02__DemAGRO_SHAC_Q05_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q03__DemAGRO_SHAC_Q04_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q04__DemAGRO_SHAC_Q06_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q04__DemAGRO_SHAC_Q07_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q04__DemAGRO_SHAC_Q08_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q05__DemAGRO_SHAC_Q09_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_SD_Q06__DemAGRO_SHAC_Q09_fict,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+AGR_UnmetDemand__Agricola_Q01,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AGR_UnmetDemand__Agricola_Q02,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AGR_UnmetDemand__Agricola_Q03,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AGR_UnmetDemand__Agricola_Q04,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AGR_UnmetDemand__Agricola_Q05,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AGR_UnmetDemand__Agricola_Q06,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_Poblacion__APR_Q01_Dem_JuntaTilama_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_Poblacion__APR_Q05_Dem_LosCondores_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_Poblacion__APR_Q06_Dem_ElManzanoLoClaudio_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_Poblacion__APR_Q06_Dem_Guanguali_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_Poblacion__APR_Q09_Dem_ElEsfuerzo_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_Poblacion__APR_Q09_Dem_LosMaquis_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_Poblacion__APR_Q09_Dem_Quilimari_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_Poblacion__APU_Q09_Dem_Pichidangui_(cap),input,,annual,,,,WEAP,Population demand,1,yes,Population demand,ok
+AP_TransmissionLinks__Transmission_Link_from_APR_Q01_Fict_JuntaTilama_to_APR_Q01_Dem_JuntaTilama,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_APR_Q05_Fict_LosCondores_to_APR_Q05_Dem_LosCondores,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_APR_Q06_Fict_ElManzanoLoClaudio_to_APR_Q06_Dem_ElManzanoL,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_APR_Q06_Fict_Guanguali_to_APR_Q06_Dem_Guanguali,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_APR_Q09_Fict_ElEsfuerzo_to_APR_Q09_Dem_ElEsfuerzo,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_APR_Q09_Fict_LosMaquis_to_APR_Q09_Dem_LosMaquis,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_APR_Q09_Fict_Quilimari_to_APR_Q09_Dem_Quilimari,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_APU_Q09_Fict_Pichidangui_to_APU_Q09_Dem_Pichidangui,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q01_fict_to_APR_Q01_Dem_JuntaTilama,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q05_fict_to_APR_Q05_Dem_LosCondores,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q06_fict_to_APR_Q06_Dem_ElManzanoLoClaudio,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q06_fict_to_APR_Q06_Dem_Guanguali,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q09_fict_to_APR_Q09_Dem_ElEsfuerzo,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q09_fict_to_APR_Q09_Dem_LosMaquis,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q09_fict_to_APR_Q09_Dem_Quilimari,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_DemAGRO_SHAC_Q09_fict_to_APU_Q09_Dem_Pichidangui,target,,weekly,,,,WEAP,Domestic,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_10_to_APR_Q06_Dem_ElManzanoLoClaudio,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_11_to_APR_Q06_Dem_Guanguali,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_12_to_APR_Q09_Dem_LosMaquis,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_13_to_APU_Q09_Dem_Pichidangui,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_14_to_APR_Q09_Dem_ElEsfuerzo,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_15_to_APR_Q09_Dem_Quilimari,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_16_to_APR_Q09_Dem_Quilimari,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_17_to_APR_Q09_Dem_ElEsfuerzo,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_18_to_APU_Q09_Dem_Pichidangui,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_19_to_APR_Q09_Dem_LosMaquis,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_20_to_APR_Q06_Dem_Guanguali,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_21_to_APR_Q05_Dem_LosCondores,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_22_to_APR_Q01_Dem_JuntaTilama,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_23_to_APR_Q06_Dem_ElManzanoLoClaudio,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_24_to_APR_Q01_Dem_JuntaTilama,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_25_to_APR_Q09_Dem_ElEsfuerzo,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_26_to_APR_Q09_Dem_Quilimari,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_TransmissionLinks__Transmission_Link_from_Withdrawal_Node_9_to_APR_Q05_Dem_LosCondores,target,,weekly,,,,WEAP,Transmission link flow,1,yes,Transmission link flow,ok
+AP_UnmetDemand__APR_Q01_Dem_JuntaTilama,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_UnmetDemand__APR_Q05_Dem_LosCondores,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_UnmetDemand__APR_Q06_Dem_ElManzanoLoClaudio,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_UnmetDemand__APR_Q06_Dem_Guanguali,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_UnmetDemand__APR_Q09_Dem_ElEsfuerzo,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_UnmetDemand__APR_Q09_Dem_LosMaquis,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_UnmetDemand__APR_Q09_Dem_Quilimari,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_UnmetDemand__APU_Q09_Dem_Pichidangui,target,,weekly,,,,WEAP,Unmet demand,1,yes,Unmet demand,ok
+AP_WaterDemand__APR_Q01_Dem_JuntaTilama,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+AP_WaterDemand__APR_Q05_Dem_LosCondores,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+AP_WaterDemand__APR_Q06_Dem_ElManzanoLoClaudio,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+AP_WaterDemand__APR_Q06_Dem_Guanguali,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+AP_WaterDemand__APR_Q09_Dem_ElEsfuerzo,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+AP_WaterDemand__APR_Q09_Dem_LosMaquis,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+AP_WaterDemand__APR_Q09_Dem_Quilimari,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+AP_WaterDemand__APU_Q09_Dem_Pichidangui,input,,weekly,,,,WEAP,Domestic,1,yes,,ok
+APR_SD_Q01_JuntaTilama__APR_Q01_Fict_JuntaTilama,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q01_JuntaTilama__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q01_JuntaTilama__DemAGRO_SHAC_Q01_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q01_JuntaTilama__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q05_LosCondores__APR_Q05_Fict_LosCondores,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q05_LosCondores__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q05_LosCondores__DemAGRO_SHAC_Q05_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q05_LosCondores__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_ElManzanoLC__APR_Q06_Fict_ElManzanoLoClaudio,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_ElManzanoLC__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_ElManzanoLC__DemAGRO_SHAC_Q06_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_ElManzanoLC__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_Guanguali__APR_Q06_Fict_Guanguali,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_Guanguali__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_Guanguali__DemAGRO_SHAC_Q06_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q06_Guanguali__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_ElEsfuerzo__APR_Q09_Fict_ElEsfuerzo,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_ElEsfuerzo__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_ElEsfuerzo__DemAGRO_SHAC_Q09_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_ElEsfuerzo__Impulsion_pozo_costero_DOH,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_ElEsfuerzo__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_LosMaquis__APR_Q09_Fict_LosMaquis,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_LosMaquis__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_LosMaquis__DemAGRO_SHAC_Q09_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_LosMaquis__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_Quilimari__APR_Q09_Fict_Quilimari,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_Quilimari__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_Quilimari__DemAGRO_SHAC_Q09_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_Quilimari__Impulsion_pozo_costero_DOH,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APR_SD_Q09_Quilimari__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APU_SD_Q09_Pichidangui__APU_Q09_Fict_Pichidangui,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APU_SD_Q09_Pichidangui__Conduccion_CamionAljibe,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+APU_SD_Q09_Pichidangui__DemAGRO_SHAC_Q09_fict,target,,weekly,,,,WEAP,Domestic,1,yes,Supply by demand (source breakdown),ok
+APU_SD_Q09_Pichidangui__Tuberia_Desalacion,target,,weekly,,,,WEAP,Supply by demand (source breakdown),1,yes,Supply by demand (source breakdown),ok
+Caudales_rio_Quilimari__Quebrada_Infiernillo_8_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__Quebrada_Seca_6_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__Quebrada_Seca_10_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__RIO_QUILIMARI_28_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__RIO_QUILIMARI_48_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__RIO_QUILIMARI_94_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__RIO_QUILIMARI_101_\_Withdrawal_Node_45,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__RIO_QUILIMARI_104_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+Caudales_rio_Quilimari__RIO_QUILIMARI_106_\_Reach,target,yes,weekly,,,,WEAP,Discharge,1,yes,,ok
+ETActual__Subcuenca_Q01,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETActual__Subcuenca_Q02,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETActual__Subcuenca_Q03,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETActual__Subcuenca_Q04,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETActual__Subcuenca_Q05,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETActual__Subcuenca_Q06,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETPotential__Subcuenca_Q01,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETPotential__Subcuenca_Q02,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETPotential__Subcuenca_Q03,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETPotential__Subcuenca_Q04,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETPotential__Subcuenca_Q05,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+ETPotential__Subcuenca_Q06,target,,weekly,,,,WEAP,Climate,1,yes,,ok
+Precipitation__Subcuenca_Q01,input,,weekly,,,,WEAP,Climate,1,yes,Precipitation,ok
+Precipitation__Subcuenca_Q02,input,,weekly,,,,WEAP,Climate,1,yes,Precipitation,ok
+Precipitation__Subcuenca_Q03,input,,weekly,,,,WEAP,Climate,1,yes,Precipitation,ok
+Precipitation__Subcuenca_Q04,input,,weekly,,,,WEAP,Climate,1,yes,Precipitation,ok
+Precipitation__Subcuenca_Q05,input,,weekly,,,,WEAP,Climate,1,yes,Precipitation,ok
+Precipitation__Subcuenca_Q06,input,,weekly,,,,WEAP,Climate,1,yes,Precipitation,ok
+Temperature__Subcuenca_Q01,input,,weekly,,,,WEAP,Climate,1,yes,Temperature,ok
+Temperature__Subcuenca_Q02,input,,weekly,,,,WEAP,Climate,1,yes,Temperature,ok
+Temperature__Subcuenca_Q03,input,,weekly,,,,WEAP,Climate,1,yes,Temperature,ok
+Temperature__Subcuenca_Q04,input,,weekly,,,,WEAP,Climate,1,yes,Temperature,ok
+Temperature__Subcuenca_Q05,input,,weekly,,,,WEAP,Climate,1,yes,Temperature,ok
+Temperature__Subcuenca_Q06,input,,weekly,,,,WEAP,Climate,1,yes,Temperature,ok
+SHAC_storage_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q03_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q05_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_storage_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,4,yes,GW storage volume (m³),ok
+SHAC_drains_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_extraction_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_returnflow_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_returnflow_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q03_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q03_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q03_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q03_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_returnflow_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q05_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q05_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q05_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q05_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q05_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_extraction_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_returnflow_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_extraction_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_returnflow_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_drains_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_recharge_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_extraction_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demagro_returnflow_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_extraction_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_demotras_returnflow_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_wells_lateralrecharge_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW_flux,1,yes,SHAC flux term (m³),ok
+SHAC_intershac_Acuifero_Q02_MF_to_Acuifero_Q01_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q02_MF_to_Acuifero_Q03_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q03_MF_to_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q04_MF_to_Acuifero_Q03_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q04_MF_to_Acuifero_Q05_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q05_MF_to_Acuifero_Q04_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q05_MF_to_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q06_MF_to_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q07_MF_to_Acuifero_Q06_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q08_MF_to_Acuifero_Q07_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q08_MF_to_Acuifero_Q09_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q09_MF_to_Acuifero_Q08_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+SHAC_intershac_Acuifero_Q01_MF_to_Acuifero_Q02_MF_m3,target,,weekly,,AR_Y2X,"4,12,26,52,104",SHAC,GW,2,yes,Inter-zone GW lateral flow (m³),ok
+WF_PumpFactor__APR_Q01_Fict_JuntaTilama__Pozo1_15m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q01_Fict_JuntaTilama__Pozo1_15m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q05_Fict_LosCondores__Pozo1_7m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q05_Fict_LosCondores__Pozo1_7m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q06_Fict_ElManzanoLoClaudio__pozo,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q06_Fict_ElManzanoLoClaudio__pozo,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q06_Fict_Guanguali__Pozo1_15m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q06_Fict_Guanguali__Pozo1_15m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q06_Fict_Guanguali__pozo2,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q06_Fict_Guanguali__pozo2,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q09_Fict_ElEsfuerzo__Pozo1_40m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__APR_Q09_Fict_ElEsfuerzo__Pozo1_40m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__APR_Q09_Fict_ElEsfuerzo__Pozo1_40m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q09_Fict_ElEsfuerzo__Pozo2_45m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__APR_Q09_Fict_ElEsfuerzo__Pozo2_45m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__APR_Q09_Fict_ElEsfuerzo__Pozo2_45m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q09_Fict_ElEsfuerzo__Pozo3_54m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__APR_Q09_Fict_ElEsfuerzo__Pozo3_54m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__APR_Q09_Fict_ElEsfuerzo__Pozo3_54m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q09_Fict_ImpulsionQuilimari__Pozo1_45m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q09_Fict_ImpulsionQuilimari__Pozo1_45m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q09_Fict_Quilimari__Pozo1_30m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q09_Fict_Quilimari__Pozo1_30m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q09_Fict_Quilimari__Pozo2,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q09_Fict_Quilimari__Pozo2,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APR_Q09_Fict_Quilimari__Pozo3,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__APR_Q09_Fict_Quilimari__Pozo3,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APU_Q09_Fict_Pichidangui__DrenQuilimari_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__APU_Q09_Fict_Pichidangui__DrenQuilimari_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__APU_Q09_Fict_Pichidangui__DrenQuilimari_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APU_Q09_Fict_Pichidangui__NoriaCerrillos_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__APU_Q09_Fict_Pichidangui__NoriaCerrillos_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__APU_Q09_Fict_Pichidangui__NoriaCerrillos_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APU_Q09_Fict_Pichidangui__NoriaFerrocarriles_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__APU_Q09_Fict_Pichidangui__NoriaFerrocarriles_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__APU_Q09_Fict_Pichidangui__NoriaFerrocarriles_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__APU_Q09_Fict_Pichidangui__NoriaQuilimari_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__APU_Q09_Fict_Pichidangui__NoriaQuilimari_10m,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__APU_Q09_Fict_Pichidangui__NoriaQuilimari_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_16_321_id282,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_16_321_id282,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_16_321_id301,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_16_321_id301,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_16_321_id302,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_16_321_id302,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_16_321_id317,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_16_321_id317,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_16_323_id318,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_16_323_id318,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_16_323_id377,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_16_323_id377,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_17_286_id334,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_17_286_id334,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_17_316_id384,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_17_316_id384,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_17_337_id331,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_17_337_id331,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_299_id350,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_301_id351,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_312_id322,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_312_id322,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_312_id323,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_312_id323,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_313_id380,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_313_id380,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id278,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id278,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id279,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id279,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id305,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id305,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id306,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id306,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id307,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id307,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id308,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id308,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id320,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id320,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_327_id379,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_327_id379,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_338_id321,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_338_id321,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_338_id352,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_338_id352,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_18_338_id385,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_18_338_id385,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_19_331_id371,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_19_331_id371,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_19_342_id337,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_19_342_id337,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_19_343_id386,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_20_290_id363,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_20_290_id363,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_20_335_id297,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_20_335_id297,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_20_338_id342,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_20_338_id342,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_20_338_id343,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_20_338_id343,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_20_341_id336,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_20_341_id336,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_21_336_id373,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_21_336_id373,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_22_299_id347,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_22_299_id347,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_22_329_id370,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_22_329_id370,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_22_332_id327,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_22_332_id327,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_23_332_id288,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_23_332_id288,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_23_336_id296,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_23_336_id296,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_24_328_id372,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_24_328_id372,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_24_331_id330,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_24_331_id330,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_24_334_id338,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_25_311_id286,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_25_311_id287,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_25_311_id290,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_25_331_id333,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_25_331_id333,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_25_336_id339,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_25_336_id339,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_26_313_id289,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_26_313_id289,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_26_331_id332,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_27_313_id285,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q01_fict__p_5_276_id270,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q01_fict__p_5_276_id270,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_15_262_id267,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_16_260_id268,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q02_fict__p_34_230_id257,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_34_230_id257,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q02_fict__p_35_215_id255,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_35_215_id255,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q02_fict__p_35_219_id258,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_PumpFactor__DemAGRO_SHAC_Q02_fict__p_35_232_id256,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_35_232_id256,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q02_fict__p_35_236_id253,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_35_236_id253,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q02_fict__p_36_208_id254,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_36_208_id254,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q02_fict__p_36_211_id259,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q02_fict__p_36_211_id259,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q03_fict__p_34_202_id206,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q03_fict__p_34_202_id206,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q03_fict__p_37_203_id218,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q03_fict__p_37_203_id218,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q03_fict__p_37_203_id220,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q03_fict__p_37_203_id220,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q03_fict__p_37_207_id219,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_37_201_id216,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_37_201_id216,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_38_202_id215,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_38_202_id215,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_39_201_id217,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_39_201_id217,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_43_196_id208,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_43_196_id208,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_44_196_id210,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_44_196_id210,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_44_197_id207,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_44_197_id207,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_44_197_id209,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_44_197_id209,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_46_194_id214,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_46_194_id214,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q04_fict__p_47_193_id211,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q04_fict__p_47_193_id211,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_51_195_id230,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_51_195_id230,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_52_194_id243,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_52_194_id243,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_53_192_id244,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_55_188_id242,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_55_188_id242,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_56_190_id251,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_56_190_id251,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_57_187_id245,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_57_187_id245,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_57_188_id229,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_57_188_id229,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_58_187_id250,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_58_187_id250,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_58_189_id231,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_58_189_id231,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_59_189_id228,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_59_189_id228,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_59_191_id246,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_60_185_id237,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_60_185_id237,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_63_181_id238,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_63_181_id238,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_63_181_id239,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_63_181_id239,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_68_173_id236,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_71_172_id249,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_71_172_id249,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_71_187_id224,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_73_169_id221,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_73_169_id222,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_74_165_id232,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_74_165_id232,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_74_165_id248,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_74_165_id248,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_74_167_id234,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_74_167_id234,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_77_162_id235,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_77_162_id235,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_77_167_id225,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_77_167_id225,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_78_165_id226,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_78_165_id226,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_79_160_id233,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_79_160_id233,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q05_fict__p_79_162_id227,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_79_162_id227,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_79_123_id169,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__DemAGRO_SHAC_Q06_fict__p_79_123_id169,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_79_123_id169,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_80_133_id93,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_80_136_id117,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_80_137_id174,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_80_138_id176,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_80_142_id147,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_80_142_id147,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_80_143_id135,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_80_143_id135,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_133_id92,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_133_id92,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_134_id141,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_134_id141,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_134_id91,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_135_id119,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_135_id119,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_135_id120,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_136_id102,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_136_id102,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_137_id128,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_137_id128,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_137_id175,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_138_id87,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_138_id87,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_140_id139,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_141_id182,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_141_id182,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_142_id116,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_142_id116,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_142_id146,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_142_id146,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_142_id167,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_142_id167,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_143_id157,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_143_id157,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_147_id177,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_147_id177,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_147_id178,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_149_id184,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_154_id163,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_81_158_id125,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_81_158_id125,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_82_134_id103,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_82_134_id103,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_82_136_id104,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_82_136_id104,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_82_138_id127,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_82_138_id127,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_82_138_id131,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_82_138_id131,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_82_141_id183,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_82_141_id183,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_82_143_id97,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_82_143_id97,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_82_157_id126,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_82_157_id126,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_134_id113,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_134_id113,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_134_id129,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_134_id129,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_135_id96,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_135_id96,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_137_id100,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_137_id100,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_137_id130,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_137_id130,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_138_id115,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_138_id115,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_138_id122,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_138_id122,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_139_id121,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_139_id121,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_142_id123,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_142_id123,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_142_id140,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_142_id140,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_142_id142,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_142_id142,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_146_id118,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_146_id118,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_83_149_id109,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_83_149_id109,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_84_140_id124,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_84_140_id124,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_84_140_id88,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_84_140_id88,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_84_140_id90,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_84_140_id90,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_84_141_id111,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_84_141_id111,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_85_122_id170,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__DemAGRO_SHAC_Q06_fict__p_85_122_id170,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_85_122_id170,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_85_133_id98,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_85_133_id98,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_85_140_id89,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_85_140_id89,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_85_157_id179,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_86_132_id99,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_86_132_id99,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_86_141_id112,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_86_141_id112,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_86_147_id95,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_86_147_id95,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_86_154_id101,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_86_154_id101,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_87_144_id166,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_87_144_id166,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_88_147_id107,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_88_147_id107,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q06_fict__p_88_147_id94,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_88_147_id94,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_67_88_id48,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_67_88_id48,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_67_91_id82,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_67_91_id82,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_69_87_id68,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_70_88_id56,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_70_94_id58,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_70_94_id58,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_71_93_id59,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_71_93_id59,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_71_94_id51,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_71_94_id51,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_71_95_id50,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_71_95_id50,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_71_97_id60,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_71_97_id60,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_72_105_id47,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_72_105_id47,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_72_105_id81,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_72_105_id81,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_72_99_id46,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_72_99_id46,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_77_118_id52,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_78_117_id49,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_78_117_id49,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_78_118_id71,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_78_118_id71,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_79_117_id74,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_79_117_id74,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q07_fict__p_79_121_id72,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_79_121_id72,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q07_fict__p_84_117_id67,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q08_fict__p_65_54_id191,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q08_fict__p_65_54_id191,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q08_fict__p_66_70_id196,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q08_fict__p_66_70_id196,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q08_fict__p_67_56_id199,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q08_fict__p_67_56_id199,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q08_fict__p_68_57_id198,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q08_fict__p_68_57_id198,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q08_fict__p_68_57_id200,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q08_fict__p_68_57_id200,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q08_fict__p_69_51_id197,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q08_fict__p_69_51_id197,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_63_31_id20,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_63_31_id20,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_63_32_id19,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_63_32_id19,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_64_28_id8,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_64_28_id8,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_65_20_id25,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_65_20_id25,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_65_25_id42,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_65_25_id42,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_65_26_id40,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_65_26_id40,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_65_28_id1,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_65_28_id1,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_65_28_id5,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_65_28_id5,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_65_28_id7,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_65_28_id7,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_65_38_id29,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_65_38_id29,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_21_id26,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_21_id26,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_22_id38,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_22_id38,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_25_id16,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_25_id16,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_39_id33,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_39_id33,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_40_id31,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_40_id31,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_40_id32,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_40_id32,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_41_id37,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_41_id37,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_47_id23,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_47_id23,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_66_47_id43,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_66_47_id43,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_67_15_id21,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_67_15_id21,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_67_21_id45,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__DemAGRO_SHAC_Q09_fict__p_67_21_id45,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_67_21_id45,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_67_25_id15,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_67_25_id15,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_67_27_id22,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_67_27_id22,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_67_42_id30,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_67_42_id30,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_16_id13,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_16_id13,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_16_id28,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_16_id28,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_17_id34,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_17_id34,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_18_id27,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_18_id27,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_18_id35,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_18_id35,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_24_id36,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_24_id36,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_24_id6,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_24_id6,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_35_id17,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_35_id17,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_68_45_id2,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_68_45_id2,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_69_37_id18,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_69_37_id18,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_69_39_id39,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_69_39_id39,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__DemAGRO_SHAC_Q09_fict__p_70_47_id202,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_DepthToWater_m__DemAGRO_SHAC_Q09_fict__p_70_47_id202,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+WF_PumpFactor__Pozo_Costero_DOH__pozoDOH,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,2,no,"Well pump activation factor [0,1]",ok
+WF_SalinityFactor__Pozo_Costero_DOH__pozoDOH,target,no,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,no,"Well salinity risk factor [0,1]",ok
+WF_DepthToWater_m__Pozo_Costero_DOH__pozoDOH,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,Ag_wells,1,yes,Depth to water table (m),ok
+act_desalacion_costera,input,,weekly,,,,policy,Policy_levers,1,no,Policy activation flag (0/1 step),new
+q_desalacion_costera,input,,weekly,,,,policy,Policy_levers,1,yes,Policy water contribution (m³/s),new
+act_desalacion_completa,input,,weekly,,,,policy,Policy_levers,1,no,Policy activation flag (0/1 step),new
+q_desalacion_completa,input,,weekly,,,,policy,Policy_levers,1,yes,Policy water contribution (m³/s),new
+act_nuevo_pozo_a_5km,input,,weekly,,,,policy,Policy_levers,1,no,Policy activation flag (0/1 step),new
+q_nuevo_pozo_a_5km,input,,weekly,,,,policy,Policy_levers,1,yes,Policy water contribution (m³/s),new
+WF_Zvalue__APR_Q09_Fict_ElEsfuerzo__Pozo1_40m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__APR_Q09_Fict_ElEsfuerzo__Pozo2_45m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__APR_Q09_Fict_ElEsfuerzo__Pozo3_54m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__APR_Q09_Fict_ImpulsionQuilimari__Pozo1_45m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__APU_Q09_Fict_Pichidangui__DrenQuilimari_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__APU_Q09_Fict_Pichidangui__NoriaCerrillos_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__APU_Q09_Fict_Pichidangui__NoriaFerrocarriles_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__APU_Q09_Fict_Pichidangui__NoriaQuilimari_10m,target,,weekly,,AR_Y2X,"4,12,26,52,104",WF,AP_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_65_20_id25,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_65_25_id42,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_65_26_id40,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_66_21_id26,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_66_22_id38,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_66_25_id16,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_67_15_id21,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_67_21_id45,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_68_16_id13,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_68_16_id28,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_68_17_id34,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_68_18_id27,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+WF_Zvalue__DemAGRO_SHAC_Q09_fict__p_68_18_id35,target,No,weekly,,,,WF,Ag_wells,1,no,SWI2 freshwater/salt interface elevation (zeta),new
+act_acuerdo,input,,weekly,,,,policy,Policy_levers,1,no,Policy activation flag (0/1 step),new
+q_acuerdo,input,,weekly,,,,policy,Policy_levers,1,yes,Policy water contribution (m3/s),new

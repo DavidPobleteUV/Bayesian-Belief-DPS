@@ -34,7 +34,9 @@ import zarr
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from weap_dps.config_weap import (MODEL_REPO, WEEKS_PER_YEAR, TRAIN_ZARR_PATH,
                                   DPS_CLIMATE_RUNS, POP_LEVELS, AREA_LEVELS,
-                                  DPS_N_SOW)
+                                  DPS_N_SOW, DPS_SOW_SOLO_CLIMA,
+                                  SOW_POP_RATES,
+                                  SOW_SOLO_CLIMA_POP, SOW_SOLO_CLIMA_AREA)
 from weap_dps.climate_sampler import SUBCUENCAS
 from weap_dps.demand_builder import POP_COLUMNS, AREA_COLUMNS, DEMAND_AP_COLUMNS
 
@@ -196,7 +198,12 @@ def build_scenarios(surrogate, feature_names: list[str], template: np.ndarray,
     base_raw = Z["X"][int(np.where(zr == 0)[0][0])]            # run-0 raw (demanda/área/pob base)
     T = template.shape[0]
 
-    climate_runs = pick_climate_runs(n_climate)
+    # En modo solo-clima el clima ES el ensamble: respetar el `n_climate` que
+    # traen los modulos (5 por herencia del diseno cruzado) lo encogeria en
+    # silencio y el experimento correria con menos mundos de los declarados.
+    n_cl = (len(DPS_CLIMATE_RUNS)
+            if DPS_SOW_SOLO_CLIMA and DPS_CLIMATE_RUNS else n_climate)
+    climate_runs = pick_climate_runs(n_cl)
     faltan = [c for c in climate_runs if c not in set(zr.tolist())]
     if faltan:
         raise RuntimeError(
@@ -212,6 +219,22 @@ def build_scenarios(surrogate, feature_names: list[str], template: np.ndarray,
     if corners is not None:                      # modo heredado
         sow = [(c, cn, pr, f"area{am:.2f}", am)
                for c in climate_runs for cn, (pr, am) in corners.items()]
+    elif DPS_SOW_SOLO_CLIMA and SOW_POP_RATES:
+        # Clima x CRECIMIENTO POBLACIONAL, con area fija. Con la poblacion fija en
+        # 2% la demanda potable casi se duplica en los 33 anios IGUAL en los doce
+        # mundos, de modo que ningun clima evita tener que construir y la decision
+        # "esperar o construir" no existe: el optimizador compromete capacidad en
+        # 2027 en 71 de 72 trayectorias. Cruzar las tasas devuelve mundos donde no
+        # construir cumple y mundos donde no. Ver config_weap.SOW_POP_RATES para la
+        # tabla de deficit por tasa y por que 0.5%-1.5% es el rango util.
+        a = SOW_SOLO_CLIMA_AREA
+        sow = [(c, f"{p:.1%}", p, f"{a - 1:+.0%}", a)
+               for c in climate_runs for p in SOW_POP_RATES]
+    elif DPS_SOW_SOLO_CLIMA:
+        # Un escenario por clima, con poblacion y area FIJAS: todo lo que varie
+        # entre escenarios es atribuible al clima. Ver config_weap.
+        p, a = SOW_SOLO_CLIMA_POP, SOW_SOLO_CLIMA_AREA
+        sow = [(c, f"{p:.0%}", p, f"{a - 1:+.0%}", a) for c in climate_runs]
     else:
         sow = build_sow_design(climate_runs, n_sow or DPS_N_SOW)
 

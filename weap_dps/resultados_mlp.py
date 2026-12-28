@@ -68,15 +68,61 @@ BONITO = {
 }
 
 
-def familia(nombre: str) -> str:
-    for k, v in BONITO.items():
+BONITO_EN = {
+    "SHAC_storage": "Storage per aquifer",
+    "WF_DepthToWater_m": "Depth to water table",
+    "SHAC_wells_lateralrecharge": "Lateral recharge",
+    "SHAC_intershac": "Inter-aquifer flow",
+    "SHAC_drains": "Drains",
+    "SHAC_recharge": "Areal recharge",
+    "SHAC_wells_demagro_returnflow": "Irrigation return flow",
+    "SHAC_wells_demagro_extraction": "Agricultural abstraction",
+    "SHAC_wells_demotras_extraction": "Abstraction, other uses",
+    "SHAC_wells_demotras_returnflow": "Return flow, other uses",
+    "WF_Zvalue": "Saline interface",
+    "ETPotential": "Potential evapotranspiration",
+    "ETActual": "Actual evapotranspiration",
+    "AGR_AnnualCropProduction": "Annual crop production",
+    "AGR_UnmetDemand": "Agricultural deficit",
+    "AGR_DailyIrrigation_m3": "Daily irrigation",
+    "AP_UnmetDemand": "Unmet drinking-water demand",
+    "AP_TransmissionLinks": "Transmission links",
+    "Caudales_rio": "River flows",
+}
+BLOQUE_EN = {"Subterráneo": "Groundwater", "Superficie": "Surface"}
+TX_KGE = {
+    "es": {"sup": "Emulador: KGE por familia de variables (rollout libre, {n} runs)",
+           "x": "KGE (mediana y rango intercuartil)",
+           "pie": "Punto: mediana entre variables de la familia. Barra: rango "
+                  "intercuartil. La línea roja marca KGE = 0,5.",
+           "tit": "{b}  —  {v} variables"},
+    "en": {"sup": "Surrogate: KGE by variable family (free rollout, {n} runs)",
+           "x": "KGE (median and interquartile range)",
+           "pie": "Dot: median across the family's variables. Bar: interquartile "
+                  "range. The red line marks KGE = 0.5.",
+           "tit": "{b}  —  {v} variables"},
+}
+
+
+def cabecera_log():
+    """Checkpoint y numero de runs que declara el propio log de evaluacion."""
+    txt = LOG.read_text(encoding="utf-8", errors="replace")[:4000]
+    ck = re.search(r"Checkpoint:\s*(\S+)", txt)
+    rr = re.search(r"Runs evaluados:\s*\[([^\]]*)\]", txt)
+    n = len([x for x in rr.group(1).split(",") if x.strip()]) if rr else 0
+    return (ck.group(1) if ck else "?"), n
+
+
+def familia(nombre: str, lang: str = "es") -> str:
+    tabla = BONITO if lang == "es" else BONITO_EN
+    for k, v in tabla.items():
         if nombre.startswith(k):
             return v
     return nombre.split("__")[0][:30]
 
 
 # ── tabla de KGE por familia ────────────────────────────────────────────────
-def tabla_kge() -> pd.DataFrame:
+def tabla_kge(lang: str = "es") -> pd.DataFrame:
     bloque, filas = None, []
     for ln in LOG.read_text(encoding="utf-8", errors="replace").splitlines():
         if "METRICAS GW" in ln: bloque = "Subterráneo"; continue
@@ -90,7 +136,7 @@ def tabla_kge() -> pd.DataFrame:
             except ValueError:
                 pass
     d = pd.DataFrame(filas)
-    d["familia"] = d["var"].map(familia)
+    d["familia"] = d["var"].map(lambda n: familia(n, lang))
     # Mediana por VARIABLE primero (entre runs), luego se agrega por familia:
     # promediar sobre pares variable-run daría más peso a las familias con más
     # variables dentro de cada run.
@@ -105,7 +151,9 @@ def tabla_kge() -> pd.DataFrame:
     return t.sort_values(["bloque", "kge_mediana"], ascending=[True, False])
 
 
-def fig_kge(t: pd.DataFrame):
+def fig_kge(t: pd.DataFrame, lang: str = "es"):
+    T = TX_KGE[lang]
+    ck, n_runs = cabecera_log()
     fig, axes = plt.subplots(1, 2, figsize=(14, 6.2),
                              gridspec_kw={"width_ratios": [1, 1]})
     for ax, (b, col) in zip(axes, (("Subterráneo", AZ), ("Superficie", GR))):
@@ -118,23 +166,70 @@ def fig_kge(t: pd.DataFrame):
                     fontsize=8.5)
         ax.set_yticks(y); ax.set_yticklabels(s.familia, fontsize=9)
         ax.axvline(0.5, color=RJ, ls="--", lw=1.1)
-        ax.set_xlim(-0.7, 1.45); ax.set_xlabel("KGE (mediana y rango intercuartil)")
-        ax.set_title(f"{b}  —  {int(s.n_variables.sum())} variables",
+        ax.set_xlim(-0.7, 1.45); ax.set_xlabel(T["x"])
+        nb = b if lang == "es" else BLOQUE_EN[b]
+        ax.set_title(T["tit"].format(b=nb, v=int(s.n_variables.sum())),
                      fontsize=11, weight="bold")
         ax.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("Emulador: KGE por familia de variables "
-                 "(rollout libre, 113 runs de test)", fontsize=13, weight="bold")
-    fig.text(0.5, 0.005, "Punto: mediana entre variables de la familia. Barra: "
-             "rango intercuartil. La línea roja marca KGE = 0,5.",
-             ha="center", fontsize=9, style="italic")
+    fig.suptitle(T["sup"].format(n=n_runs), fontsize=13, weight="bold")
+    fig.text(0.5, 0.005, T["pie"], ha="center", fontsize=9, style="italic")
     fig.tight_layout(rect=[0, 0.03, 1, 0.94])
-    fig.savefig(OUT / "M1_kge_familias.png", dpi=160); plt.close(fig)
+    sal = OUT / f"M1_kge_familias{'' if lang == 'es' else '_en'}.png"
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(sal, dpi=160); plt.close(fig)
+    print(f"  {sal}   |  checkpoint del log: {ck}   runs: {n_runs}")
 
 
 # ── series de superficie ────────────────────────────────────────────────────
-def series(runs: list[int], anual: bool = False):
+ACC_TIT = {
+    "es": {"act_desalacion_costera": "desal. costera",
+           "act_desalacion_completa": "desal. completa",
+           "act_nuevo_pozo_a_5km": "pozo 5 km",
+           "act_acuerdo": "acuerdo", "nada": "sin acciones"},
+    "en": {"act_desalacion_costera": "coastal desal.",
+           "act_desalacion_completa": "full desal.",
+           "act_nuevo_pozo_a_5km": "well 5 km",
+           "act_acuerdo": "agreement", "nada": "no actions"},
+}
+
+
+def _acciones_de(fila, lang):
+    """Etiqueta corta con las acciones activas del run, para el titulo."""
+    d = ACC_TIT[lang]
+    on = [v for k, v in d.items() if k != "nada" and float(fila.get(k, 0)) > 0.5]
+    return " + ".join(on) if on else d["nada"]
+
+
+TX_SER = {
+    "es": {"prod": "Producción agrícola", "def": "Déficit de agua potable",
+           "emu": "Emulador", "x": "año",
+           "u_prod": "miles ton/año", "u_def_a": "Mm³/año", "u_def_s": "Mm³/sem",
+           "sup": "Emulador contra WEAP/MABIA/SWI2 — variables de superficie{suf}",
+           "suf": " — agregado anual",
+           "pie_a": "Desde el fin del calentamiento. Producción: media del año. "
+                    "Déficit: volumen acumulado del año.",
+           "pie_s": "Desde el fin del calentamiento. La producción agrícola "
+                    "es anual (escalones); el déficit es semanal e intermitente."},
+    "en": {"prod": "Crop production", "def": "Unmet drinking-water demand",
+           "emu": "Surrogate", "x": "year",
+           "u_prod": "thousand t/yr", "u_def_a": "Mm³/yr", "u_def_s": "Mm³/week",
+           "sup": "Surrogate vs WEAP/MABIA/SWI2 — surface variables{suf}",
+           "suf": " — annual aggregation",
+           "pie_a": "From the end of warm-up. Production: annual mean. "
+                    "Deficit: volume accumulated over the year.",
+           "pie_s": "From the end of warm-up. Crop production is annual (steps); "
+                    "the deficit is weekly and intermittent."},
+}
+
+
+def series(runs: list[int], anual: bool = False, lang: str = "es",
+           sufijo: str = "", zarr_path=None):
+    # El zarr por defecto (_v3_900_fix2050) no contiene las corridas del frente
+    # 2200-2249, y en el es donde las acciones se apagan en 2050. Para ilustrar
+    # el regimen vigente hay que apuntar a _v4_iter02.
+    TS = TX_SER[lang]
     torch.set_num_threads(1); torch.set_grad_enabled(False)
-    Z = zarr.open_group(str(ZARR), mode="r")
+    Z = zarr.open_group(str(zarr_path or ZARR), mode="r")
     rid = np.asarray(Z["run_ids"][:]).astype(int)
     fn, tn = list(Z.attrs["feature_names"]), list(Z.attrs["target_names"])
     m = pd.read_csv(MASTER, encoding="utf-8-sig").set_index("ID")
@@ -161,8 +256,8 @@ def series(runs: list[int], anual: bool = False):
         sf_w = np.stack([Y_raw[:, ti[n]] for n in ns], axis=1)
 
         for fila, (jj, nom, esc, uni) in enumerate((
-                (j_prod, "Producción agrícola", 1e3, "ton/año"),
-                (j_unm, "Déficit de agua potable", 1 / 604800 * 1e6, "Mm³/sem"))):
+                (j_prod, TS["prod"], 1e3, "ton"),
+                (j_unm, TS["def"], 1 / 604800 * 1e6, "Mm3"))):
             ax = axes[fila, c] if len(runs) > 1 else axes[fila]
             vw = sf_w[:, jj].sum(axis=1)
             vp = sf[:, jj].sum(axis=1)
@@ -183,20 +278,20 @@ def series(runs: list[int], anual: bool = False):
                 yw, yp = red(vw), red(vp)
                 kk = kge(yw, yp)
                 ax.plot(ejex, yw, color="black", lw=1.6, marker="o", ms=2.6,
-                        label="WMMaS2")
+                        label="WEAP/MABIA/SWI2")
                 ax.plot(ejex, yp, color=AZ if fila == 0 else GR, lw=1.4,
-                        marker="o", ms=2.6, alpha=.9, label="Emulador")
+                        marker="o", ms=2.6, alpha=.9, label=TS["emu"])
             else:
                 kk = kge(vw[w:], vp[w:])
-                ax.plot(t[w:], vw[w:], color="black", lw=1.3, label="WMMaS2")
+                ax.plot(t[w:], vw[w:], color="black", lw=1.3, label="WEAP/MABIA/SWI2")
                 ax.plot(t[w:], vp[w:], color=AZ if fila == 0 else GR, lw=1.1,
-                        alpha=.9, label="Emulador")
+                        alpha=.9, label=TS["emu"])
             if fila == 0:
-                ax.set_title(f"run {r} · {m.loc[r].GCM}", fontsize=9.5)
+                ax.set_title(f"run {r} · {m.loc[r].GCM}\n{_acciones_de(m.loc[r], lang)}", fontsize=9.5)
             # La unidad del déficit cambia con la agregación: semanal es un
             # caudal por semana, anual es el volumen acumulado del año.
-            uni_txt = ("miles ton/año" if fila == 0
-                       else ("Mm³/año" if anual else "Mm³/sem"))
+            uni_txt = (TS["u_prod"] if fila == 0
+                       else (TS["u_def_a"] if anual else TS["u_def_s"]))
             ax.set_ylabel(f"{nom}\n({uni_txt})",
                           fontsize=8.5)
             ax.text(.02, .93, f"KGE = {kk:.3f}", transform=ax.transAxes,
@@ -205,17 +300,14 @@ def series(runs: list[int], anual: bool = False):
                 ax.legend(fontsize=8, frameon=False)
             ax.spines[["top", "right"]].set_visible(False)
             print(f"  run {r:4d}  {nom:26s} KGE={kk:6.3f}")
-        (axes[1, c] if len(runs) > 1 else axes[1]).set_xlabel("año")
-    suf = " — agregado anual" if anual else ""
-    fig.suptitle(f"Emulador contra WMMaS2 — variables de superficie{suf}",
+        (axes[1, c] if len(runs) > 1 else axes[1]).set_xlabel(TS["x"])
+    fig.suptitle(TS["sup"].format(suf=TS["suf"] if anual else ""),
                  fontsize=12.5, weight="bold")
-    pie = ("Desde el fin del calentamiento. Producción: media del año. "
-           "Déficit: volumen acumulado del año." if anual else
-           "Desde el fin del calentamiento. La producción agrícola "
-           "es anual (escalones); el déficit es semanal e intermitente.")
+    pie = TS["pie_a"] if anual else TS["pie_s"]
     fig.text(0.5, 0.005, pie, ha="center", fontsize=9, style="italic")
     fig.tight_layout(rect=[0, 0.03, 1, 0.94])
-    nom_out = "M2b_series_superficie_anual.png" if anual else "M2_series_superficie.png"
+    nom_out = (("M2b_series_superficie_anual" if anual else "M2_series_superficie")
+               + sufijo + ("" if lang == "es" else "_en") + ".png")
     fig.savefig(OUT / nom_out, dpi=160); plt.close(fig)
     return nom_out
 

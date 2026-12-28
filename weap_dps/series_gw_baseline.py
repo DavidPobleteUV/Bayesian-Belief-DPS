@@ -43,11 +43,51 @@ OUT = Path(__file__).resolve().parents[2] / "WEAP_HydroMLP_RecursiveGW" / "resul
 ANIO0 = 2014
 
 
+TX_GW = {
+    "es": {"emu": "Emulador", "y": "almacenamiento total (Mm³)", "x": "año",
+           "pob": "población",
+           "sup": "Almacenamiento subterráneo — runs SIN acciones de "
+                  "adaptación (rollout libre)",
+           "pie": "Se muestra desde el fin del calentamiento (104 semanas): a partir "
+                  "de ahí el emulador se alimenta solo de sus propias predicciones "
+                  "durante 44 años."},
+    "en": {"emu": "Surrogate", "y": "total storage (Mm³)", "x": "year",
+           "pob": "population",
+           "sup": "Groundwater storage — runs WITHOUT adaptation actions "
+                  "(free rollout)",
+           "pie": "Shown from the end of warm-up (104 weeks): from there on the "
+                  "emulator is fed only by its own predictions for 44 years."},
+}
+AREA_EN = {"Disminuye 50%": "−50% irrigated area",
+           "Disminuye 15%": "−15% irrigated area",
+           "Sin cambio en": "no change in irrigated area",
+           "Aumenta 10%": "+10% irrigated area",
+           "Aumenta 20%": "+20% irrigated area",
+           "Aumenta 30%": "+30% irrigated area"}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--runs", type=int, nargs="+", default=[1, 12, 26, 37])
-    ap.add_argument("--out", type=Path, default=OUT / "S1_gw_baseline.png")
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--lang", choices=("es", "en"), default="es")
+    # Para lamina: con dos paneles en una fila el texto puede crecer mucho sin
+    # que la figura se desarme, que es justo lo que no se puede hacer con la
+    # version de 2x2.
+    ap.add_argument("--escala-texto", type=float, default=1.0,
+                    dest="escala", help="multiplica todos los tamanios de letra")
+    ap.add_argument("--sin-titulos", action="store_true",
+                    help="quita los titulos de cada panel; el KGE pasa adentro")
     args = ap.parse_args()
+    E = float(args.escala)
+
+    def fs(x):
+        return x * E
+
+    T = TX_GW[args.lang]
+    if args.out is None:
+        args.out = OUT / ("S1_gw_baseline.png" if args.lang == "es"
+                          else "S1_gw_baseline_en.png")
 
     torch.set_num_threads(1); torch.set_grad_enabled(False)
     Z = zarr.open_group(str(ZARR), mode="r")
@@ -64,7 +104,13 @@ def main() -> int:
     ti = {n: i for i, n in enumerate(tn)}
     print(f"acuíferos con almacenamiento: {len(j_alm)}")
 
-    fig, axes = plt.subplots(2, 2, figsize=(13.5, 7.6), sharex=True)
+    # El arreglo se deduce del numero de runs en vez de estar fijo en 2x2: con
+    # dos paneles una sola fila deja el doble de alto por panel, que es lo que
+    # permite subir la letra sin que las series se aplasten.
+    n = len(args.runs)
+    nf, nc = (1, n) if n <= 3 else (2, (n + 1) // 2)
+    fig, axes = plt.subplots(nf, nc, figsize=(6.9 * nc, 5.4 * nf),
+                             sharex=True, squeeze=False)
     t = ANIO0 + np.arange(2392) / 52.0
     for ax, r in zip(axes.ravel(), args.runs):
         k = int(np.where(rid == r)[0][0])
@@ -84,28 +130,59 @@ def main() -> int:
         # comparable: produce un transitorio de arranque que no forma parte de
         # la evaluacion (el KGE tambien se calcula post-calentamiento).
         w = WARMUP_WEEKS
-        ax.plot(t[w:], sw[w:], color="black", lw=1.5, label="WMMaS2", zorder=3)
-        ax.plot(t[w:], sp[w:], color="#3b6ea5", lw=1.3, alpha=0.9,
-                label="Emulador", zorder=4)
+        # Negro contra naranja fuerte: el azul acero original y el negro se
+        # confunden proyectados, que es el uso de esta lamina.
+        ax.plot(t[w:], sw[w:], color="#101010", lw=1.7, label="WEAP/MABIA/SWI2",
+                zorder=3)
+        ax.plot(t[w:], sp[w:], color="#ef7215", lw=1.5, alpha=0.95,
+                label=T["emu"], zorder=4)
         row = m.loc[r]
         area = str(row.Demanda_Agro).replace(" Areas Regadas", " sup. regada")
+        if args.lang == "en":
+            area = next((v for kk, v in AREA_EN.items()
+                         if str(row.Demanda_Agro).startswith(kk)), area)
         pob = str(row.Demanda_Poblacion).split(":")[-1].strip()
-        ax.set_title(f"run {r} · {row.GCM} {row.SSP}\n{area} · población {pob}"
-                     f"   |   KGE = {k_post:.3f}", fontsize=9.5)
-        ax.set_ylabel("almacenamiento total (Mm³)", fontsize=9)
-        ax.legend(fontsize=8.5, frameon=False, loc="best")
+        if args.sin_titulos:
+            # Sin titulo, el panel tiene que seguir diciendo QUE corrida es: el
+            # KGE no significa nada sin saber con que GCM y que run se midio.
+            # Las dos cosas van DENTRO, que ademas las deja grandes.
+            ax.text(.025, .128, f"run {r} · {row.GCM} {row.SSP}",
+                    transform=ax.transAxes, fontsize=fs(7.6), va="bottom",
+                    bbox=dict(fc="white", ec="none", alpha=.78, pad=2.5))
+            ax.text(.025, .035, f"KGE = {k_post:.3f}", transform=ax.transAxes,
+                    fontsize=fs(11.5), va="bottom", weight="bold",
+                    bbox=dict(fc="white", ec="none", alpha=.78, pad=2.5))
+        else:
+            ax.set_title(f"run {r} · {row.GCM} {row.SSP}\n{area} · "
+                         f"{T['pob']} {pob}   |   KGE = {k_post:.3f}",
+                         fontsize=fs(9.5))
+        ax.set_ylabel(T["y"], fontsize=fs(9))
+        ax.tick_params(labelsize=fs(9))
+        # La leyenda, UNA sola vez y en sitio fijo: es identica en los dos
+        # paneles, y `loc="best"` la mandaba abajo a la derecha del segundo,
+        # justo encima del rotulo del run.
+        if ax is axes.ravel()[0]:
+            ax.legend(fontsize=fs(8.5), frameon=False, loc="upper right")
         ax.spines[["top", "right"]].set_visible(False)
         print(f"  run {r:4d}  KGE={k_post:.3f}  "
               f"WEAP {sw[WARMUP_WEEKS:].mean():.1f} vs MLP {sp[WARMUP_WEEKS:].mean():.1f} Mm3")
-    for ax in axes[1]:
-        ax.set_xlabel("año")
-    fig.suptitle("Almacenamiento subterráneo — runs SIN acciones de adaptación "
-                 "(conjunto de test, rollout libre)", fontsize=12.5, weight="bold")
-    fig.text(0.5, 0.005, "Se muestra desde el fin del calentamiento (104 semanas): "
-             "a partir de ahí el emulador se alimenta solo de sus propias "
-             "predicciones durante 44 años.",
-             ha="center", fontsize=9, style="italic")
-    fig.tight_layout(rect=[0, 0.03, 1, 0.94])
+    # MISMO eje Y en todos los paneles: con escalas distintas el ojo compara
+    # amplitudes que no son comparables, y la diferencia entre acuiferos mas y
+    # menos llenos desaparece. El precio es que el panel de menor rango se ve
+    # mas plano, que es justamente la informacion que antes se perdia.
+    lo = min(a.get_ylim()[0] for a in axes.ravel())
+    hi = max(a.get_ylim()[1] for a in axes.ravel())
+    for a in axes.ravel():
+        a.set_ylim(lo, hi)
+    for ax in axes[-1]:
+        ax.set_xlabel(T["x"], fontsize=fs(9))
+    if args.sin_titulos:
+        fig.tight_layout()
+    else:
+        fig.suptitle(T["sup"], fontsize=fs(12.5), weight="bold")
+        fig.text(0.5, 0.005, T["pie"], ha="center", fontsize=fs(9),
+                 style="italic")
+        fig.tight_layout(rect=[0, 0.03, 1, 0.94])
     args.out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out, dpi=160); plt.close(fig)
     print(f"\nfigura: {args.out}")

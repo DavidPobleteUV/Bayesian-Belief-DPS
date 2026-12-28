@@ -27,6 +27,17 @@ import numpy as np
 # lanzar 6 semillas en paralelo las hacia pelear por CPU (sobresuscripcion ~3x).
 # Con 1 hilo cada semilla es ademas 16% mas rapida y las 6 caben holgadas.
 # Debe fijarse ANTES de importar torch para que tome efecto.
+# ROLLOUT POR LOTES. Corre los escenarios juntos, un batch por paso de tiempo,
+# en vez de uno tras otro. Verificado equivalente al camino original: acciones y
+# X_used identicos bit a bit, y las predicciones difieren ~2e-5 por el orden de
+# las sumas de BLAS, que es ruido de float32 sobre 1800 pasos recursivos.
+#
+# Por omision APAGADO. Lo enciende DPS_ROLLOUT_BATCH=1. Se deja asi para que
+# ninguna corrida en curso cambie de camino a mitad por el solo hecho de
+# actualizar el archivo, y para que cada experimento declare cual uso.
+DPS_ROLLOUT_BATCH = os.environ.get("DPS_ROLLOUT_BATCH", "0").strip() in (
+    "1", "true", "True", "si", "yes")
+
 _TH = os.environ.get("DPS_TORCH_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", _TH)
 os.environ.setdefault("MKL_NUM_THREADS", _TH)
@@ -36,7 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from platypus import NSGAII, InjectedPopulation, Solution
 from weap_dps.config_weap import (
-    OPTIMIZER_CONFIG, RESULTS_DIR, ZARR_TEMPLATE_PATH,
+    DPS_ROBUSTEZ, OPTIMIZER_CONFIG, RESULTS_DIR, ZARR_TEMPLATE_PATH,
     SPIN_UP_YEARS, DECISION_YEARS, WARMUP_WEEKS, WEEKS_PER_YEAR, j4_calibration_factor,
     OBJ_OPT_IDX, OBJECTIVES_OPTIMIZED, OBJECTIVES_DIAGNOSTIC, OBJECTIVE_NAMES,
 )
@@ -49,6 +60,18 @@ from weap_dps.scenario_builder import build_scenarios
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [ROBUST] %(levelname)s %(message)s",
                     datefmt="%H:%M:%S")
 logger = logging.getLogger(__name__)
+
+
+def dispersion(M: np.ndarray) -> np.ndarray:
+    """Termino de riesgo por objetivo, segun DPS_ROBUSTEZ.
+
+    `M` llega en convencion de minimizacion (J1 y J3 ya negados), de modo que el
+    lado malo es SIEMPRE la cola superior y basta una formula para los siete.
+    """
+    if DPS_ROBUSTEZ == "desv":
+        return M.std(0)
+    exceso = np.maximum(M - M.mean(0), 0.0)          # solo el lado malo
+    return np.sqrt((exceso ** 2).mean(0))
 
 
 class RobustPipeWEAP(PipeWEAP):
@@ -71,44 +94,144 @@ class RobustPipeWEAP(PipeWEAP):
         return self._diag.get(self._key(P))
 
     def simulation(self, P: np.ndarray):
-        policy_fn = self._build_policy_from_params(P)
+        robust = self.objetivos_robustos(self._build_policy_from_params(P))
+        # Los 7 quedan guardados; NSGA solo recibe los que discriminan.
+        self._diag[self._key(P)] = robust.copy()
+        return tuple(robust[OBJ_OPT_IDX].tolist())
+
+    @staticmethod
+    def _clonar_politica(policy_fn, B: int) -> list:
+        """B instancias frescas de la misma politica, para el rollout por lotes.
+
+        NO sirve reutilizar `policy_fn` B veces: es un solo objeto y su estado
+        interno —la capacidad instalada y la decision del ultimo compromiso—
+        quedaria compartido entre los mundos, de modo que la planta que levanta
+        el mundo 3 aparecería construida para el mundo 7. Recorriendo los
+        mundos de a uno el problema no existe porque cada rollout reinicia la
+        politica en su propio year_idx 0.
+
+        La clonacion se apoya en `_fabrica`, que `_build_policy_from_params`
+        adjunta a cada politica que construye. Una politica sin `_fabrica` no
+        se puede clonar y el batch se rechaza en vez de dar numeros mezclados
+        que nadie notaria.
+        """
+        fab = getattr(policy_fn, "_fabrica", None)
+        if fab is None:
+            raise RuntimeError(
+                "DPS_ROLLOUT_BATCH=1 pero esta politica no trae `_fabrica`, "
+                "asi que no se puede construir una instancia por mundo. "
+                "Adjuntarsela donde se construye, o correr sin el batch.")
+        return [fab() for _ in range(B)]
+
+    def objetivos_robustos(self, policy_fn,
+                           periodo_decision: int = WEEKS_PER_YEAR,
+                           n_decisiones: int = DECISION_YEARS) -> np.ndarray:
+        """Los 7 objetivos robustos de UNA funcion de decision, en convencion NSGA.
+
+        Vive separado de `simulation` porque el experimento del decreto de escasez
+        evalua una regla explicita —umbral de SPI12 y vigencia— y no una red de
+        214 pesos. Si ese experimento copiara el bucle, volveria a pasar lo de las
+        dos `simulation`: el cierre determinista se conecto en una y la otra siguio
+        con la cascada sin que nada fallara.
+
+        `periodo_decision` y `n_decisiones` traen por omision el anio y los 33 anios
+        del DPS, de modo que la ruta del optimizador queda identica.
+        """
+        kw_roll = dict(n_years=n_decisiones, action_col_idx=self.action_col_idx,
+                       spin_up_years=SPIN_UP_YEARS,
+                       periodo_decision=periodo_decision)
+        if DPS_ROLLOUT_BATCH:
+            # ── LOS MUNDOS JUNTOS, EN UN BATCH POR PASO DE TIEMPO ───────────
+            # El rollout es recursivo en el TIEMPO, pero los mundos son
+            # independientes entre si. Llamando al MLP con (B, F) en vez de B
+            # veces con (1, F) el numero de operaciones de PyTorch baja por B
+            # con el mismo trabajo aritmetico: medido, 5,5x.
+            #
+            # UNA POLITICA POR MUNDO. La politica de crecimiento lleva estado
+            # dentro del rollout —capacidad instalada, decision del ultimo
+            # compromiso— y lo reinicia al ver year_idx == 0. Intercalando los
+            # mundos, un solo objeto repartiria una misma planta entre los doce.
+            # `_clonar_politica` entrega B instancias de la misma politica.
+            resultados = self.surrogate.rollout_with_policy_batch(
+                X_templates=list(self.scenarios),
+                policy_fns=self._clonar_politica(policy_fn,
+                                                 len(self.scenarios)),
+                **kw_roll)
+        else:
+            resultados = [
+                self.surrogate.rollout_with_policy(X_template=X,
+                                                   policy_fn=policy_fn,
+                                                   **kw_roll)
+                for X in self.scenarios]
+
         all_J = []
-        for X_scen in self.scenarios:
-            result = self.surrogate.rollout_with_policy(
-                X_template=X_scen, policy_fn=policy_fn, n_years=DECISION_YEARS,
-                action_col_idx=self.action_col_idx, spin_up_years=SPIN_UP_YEARS,
-            )
+        for result, X_scen in zip(resultados, self.scenarios):
             gw = self.surrogate.denormalize_y(result["gw"], kind="gw")
             surf = self.surrogate.denormalize_y(result["surface"], kind="surface")
-            if self.waterfall is not None:
-                surf = self.waterfall.apply(surf, result["X_used"])
-            surf = self.correct_balance(surf, X_scen)
+            # Reparto entre fuentes: cierre determinista o cascada, segun DPS_CIERRE.
+            # El cierre necesita el estado subterraneo porque de ahi sale la
+            # disponibilidad de cada pozo. Ver `PipeSimulationWEAP.repartir`.
+            surf = self.repartir(gw, surf, result["X_used"], X_scen)
             objs = compute_objectives(
                 gw_denorm=gw, surf_denorm=surf,
                 target_names_gw=self.target_names_gw, target_names_surf=self.target_names_surf,
-                actions_history=result["actions_history"],
+                actions_history=self._historia_anual(result["actions_history"],
+                                                     periodo_decision),
                 action_names_order=ACTION_NAMES_BINARY + ACTION_NAMES_QUANTITY,
                 decision_start_week=WARMUP_WEEKS + SPIN_UP_YEARS * WEEKS_PER_YEAR,
                 ap_demand_m3s=self._ap_demand(X_scen),
                 ap_town_order=self.ap_town_order,
+                # La historia SIN agregar y la cadencia, para que el CAPEX por
+                # incrementos cobre cada ampliacion aparte: la version anual
+                # fusiona dos escalones del mismo anio y pierde el fijo de
+                # campania del segundo. Solo la usa la rama de capacidad continua.
+                actions_history_dec=result["actions_history"],
+                periodo_decision=periodo_decision,
             )
             all_J.append(list(objs.values()))
-        A = np.array(all_J, float)                          # (n_scen, 7) convención WEAP
+        A = np.array(all_J, float)                          # (n_scen, 8) convención WEAP
         # J4: factor según cuántas acciones enciende ESTA política (el sesgo del
         # surrogate crece con el nº de acciones; ver config_weap.j4_calibration_factor).
-        n_act = 0
-        ah = result.get("actions_history")
-        if ah is not None and len(ah):
-            ah = np.asarray(ah)
-            n_act = int((ah[:, :len(ACTION_NAMES_BINARY)] > 0.5).any(axis=0).sum())
-        cal = j4_calibration_factor(n_act)
+        cal = self.factor_j4(result.get("actions_history"))
         # pasar a convención NSGA (J1,J3 a min) ANTES de mean/std, luego robustez
+        # J7 (trabajo agricola) se NIEGA como J1 y J3: es "mas es mejor" y toda
+        # esta matriz esta en convencion de minimizacion. Negarlo aunque sea
+        # diagnostico evita que una metrica de robustez aplicada despues sobre
+        # `_ultimo_M` lea el empleo con el signo invertido.
         M = np.column_stack([-A[:, 0], A[:, 1], -A[:, 2], A[:, 3] * cal,
-                             A[:, 4], A[:, 5], A[:, 6]])    # J51, J52, J6
-        robust = M.mean(0) + self.lam * M.std(0)            # mean + λ·std por objetivo
-        # Los 7 quedan guardados; NSGA solo recibe los que discriminan.
-        self._diag[self._key(P)] = robust.copy()
-        return tuple(robust[OBJ_OPT_IDX].tolist())
+                             A[:, 4], A[:, 5], A[:, 6],     # J51, J52, J6
+                             -A[:, 7]])                     # J7 (max -> neg)
+        # La matriz por escenario queda disponible para el que llame: guardarla
+        # permite recalcular DESPUES cualquier otra metrica de robustez —CVaR,
+        # peor caso— sin re-optimizar. Lo que si depende de la metrica es la
+        # BUSQUEDA, porque es la que guia a NSGA.
+        self._ultimo_M = M
+        robust = M.mean(0) + self.lam * dispersion(M)
+        return robust
+
+    @staticmethod
+    def _historia_anual(hist: np.ndarray, periodo: int) -> np.ndarray:
+        """Historia de acciones en resolucion ANUAL, cualquiera sea la cadencia.
+
+        `cost_calculator` indexa `actions_history` por anio para cobrar el CAPEX en
+        la primera activacion. Con decisiones semestrales la historia trae 66 filas
+        y esos indices dejarian de ser anios: el CAPEX se descontaria al doble de
+        velocidad. Hoy no cambia ningun resultado —el Acuerdo tiene capex 0 y es la
+        unica accion encendida en el experimento del decreto— pero lo seria apenas
+        se vuelvan a habilitar las obras, y seria un error silencioso.
+
+        Cada decision se asigna al anio calendario en que EMPIEZA, y el anio queda
+        activo si lo estuvo en alguna de sus decisiones. Vale para cualquier D,
+        divida o no a 52.
+        """
+        if periodo == WEEKS_PER_YEAR or hist is None or not len(hist):
+            return hist
+        hist = np.asarray(hist)
+        anio = (np.arange(len(hist)) * periodo) // WEEKS_PER_YEAR
+        out = np.zeros((int(anio.max()) + 1, hist.shape[1]), dtype=hist.dtype)
+        for k, a in enumerate(anio):
+            out[a] = np.maximum(out[a], hist[k])
+        return out
 
 
 def main():

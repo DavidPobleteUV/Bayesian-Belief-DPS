@@ -32,21 +32,88 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 NPZ = Path("results/frente_decodificado.npz")
 OUT = Path("results/figuras")
+# `estados_disparo.py` guarda la misma historia de acciones que `decode_front.py`
+# —bajo la clave A en vez de hist— pero sobre los 30 estados del mundo en lugar
+# de 2. Se acepta cualquiera de los dos formatos para poder regenerar estas
+# figuras con la corrida mas reciente sin duplicar codigo.
+CTX_POR_DEFECTO_NUEVO = "verif:megasequia"
 CORTO = {"act_desalacion_costera": "Desal. costera",
          "act_desalacion_completa": "Desal. completa",
          "act_nuevo_pozo_a_5km": "Pozo 5 km",
          "act_acuerdo": "Acuerdo"}
+CORTO_EN = {"act_desalacion_costera": "Coastal desal.",
+            "act_desalacion_completa": "Full desal.",
+            "act_nuevo_pozo_a_5km": "Well at 5 km",
+            "act_acuerdo": "Transfer agreement"}
+# Solo la figura de sendas esta traducida: es la unica que se lleva al paper en
+# ingles. Las demas siguen en espanol porque son de diagnostico interno.
+TX_SENDAS = {
+    "es": {"titulo": "Sendas de adaptación: cuándo opera cada acción",
+           "ctx": "   —   contexto: {c}",
+           "x": "año de decisión",
+           "y": "políticas del frente (muestra de {n})",
+           "pie": "Cada fila es una política. El color marca los años en que la "
+                  "acción está operando: las bandas interrumpidas son apagados "
+                  "y reencendidos, imposibles bajo un calendario fijo."},
+    "en": {"titulo": "Adaptation pathways: when each action is operating",
+           "ctx": "   —   context: {c}",
+           "x": "decision year",
+           "y": "front policies (sample of {n})",
+           "pie": "Each row is one policy. Color marks the years in which the "
+                  "action is operating: interrupted bands are switch-offs and "
+                  "switch-ons, impossible under a fixed schedule."},
+}
+CTX_EN = {"verif:megasequia": "Megadrought (−70 %)",
+          "verif:sequia_extrema": "Extreme drought (−85 %)",
+          "megasequia": "Megadrought (−70 %)",
+          "sequia_extrema": "Extreme drought (−85 %)"}
 OBJ = {"J2_unmet_ap": "Déficit AP", "J3_agri_value": "Valor agrícola",
        "J4_supply_cost": "Costo", "J51_mean_town_fail": "Semanas falla",
        "J52_worst_year_frac": "Peor año"}
 # Menor es mejor salvo J3 (valor agrícola, que se maximiza).
 MAXIMIZAR = {"J3_agri_value"}
-CTX_NOM = {"megasequia": "Megasequía (−42 %)",
-           "sequia_extrema": "Sequía extrema (−72 %)"}
+# Reducción de precipitación de cada contexto respecto de la historia 1985-2019,
+# MEDIDA sobre las series, no estimada: las cifras anteriores (−42 % y −72 %)
+# eran incorrectas.
+CTX_NOM = {"megasequia": "Megasequía (−70 %)",
+           "sequia_extrema": "Sequía extrema (−85 %)",
+           "verif:megasequia": "Megasequía (−70 %)",
+           "verif:sequia_extrema": "Sequía extrema (−85 %)"}
 
 
-def cargar():
-    d = np.load(NPZ, allow_pickle=True)
+TX_CART = {
+    "es": {"y": "% del frente no dominado",
+           "sup": "Carteras de acciones sobre el frente no dominado",
+           "pie": "Cada columna es una COMBINACION, no una accion suelta. "
+                  "El pozo esta en el {a:.1f}-{b:.1f} % de las politicas: "
+                  "es la medida sin arrepentimiento.",
+           "mig": "Migracion de carteras entre contextos", "nada": "(ninguna)"},
+    "en": {"y": "% of the non-dominated front",
+           "sup": "Action portfolios over the non-dominated front",
+           "pie": "Each column is a COMBINATION, not a single action. "
+                  "The well appears in {a:.1f}-{b:.1f} % of policies: "
+                  "it is the no-regret measure.",
+           "mig": "Portfolio migration between contexts", "nada": "(none)"},
+}
+CTX_LIBRE = {
+    "es": {"sow:clim54_pop5%_area0%": "Clima normal (SPI-24 +0,22)",
+           "sow:clim0_pop2%_area0%": "Clima seco (SPI-24 -1,47)"},
+    "en": {"sow:clim54_pop5%_area0%": "Normal climate (SPI-24 +0.22)",
+           "sow:clim0_pop2%_area0%": "Dry climate (SPI-24 -1.47)",
+           "verif:megasequia": "Megadrought (-70 %)",
+           "verif:sequia_extrema": "Extreme drought (-85 %)",
+           "verif:sequia_temprana": "Early drought"},
+}
+
+
+def nombre_ctx(et, lang):
+    d = dict(CTX_NOM if lang == "es" else CTX_EN)
+    d.update(CTX_LIBRE.get(lang, {}))
+    return d.get(et, et)
+
+
+def cargar(npz: Path = NPZ):
+    d = np.load(npz, allow_pickle=True)
     acc = [str(x) for x in d["acciones"]]
     ctx = [str(x) for x in d["ctx"]]
     obj = [str(x) for x in d["objetivos"]]
@@ -54,18 +121,20 @@ def cargar():
         # npz de una version anterior guardo los 7 nombres con F de 5 columnas.
         from weap_dps.config_weap import OBJECTIVES_OPTIMIZED
         obj = list(OBJECTIVES_OPTIMIZED)
-    hist = d["hist"]                       # (n_pol, n_ctx, n_años, n_acc)
+    hist = np.asarray(d["hist"] if "hist" in d.files else d["A"])
     activa = hist.max(axis=2) > 0          # (n_pol, n_ctx, n_acc)
     return d["F"], hist, activa, acc, ctx, obj, d["idx_front"]
 
 
-def etiqueta(fila, acc):
-    n = [CORTO[a] for a, v in zip(acc, fila) if v]
-    return " + ".join(n) if n else "(ninguna)"
+def etiqueta(fila, acc, lang="es"):
+    d = CORTO if lang == "es" else CORTO_EN
+    n = [d[a] for a, v in zip(acc, fila) if v]
+    return " + ".join(n) if n else TX_CART[lang]["nada"]
 
 
 # ── 1. carteras (UpSet) ──────────────────────────────────────────────────────
-def fig_carteras(activa, acc, ctx):
+def fig_carteras(activa, acc, ctx, lang="es", sufijo=""):
+    T = TX_CART[lang]
     n_ctx = len(ctx)
     fig, axes = plt.subplots(2, n_ctx, figsize=(6.2 * n_ctx, 7),
                              gridspec_kw={"height_ratios": [2.4, 1]}, sharex="col")
@@ -85,8 +154,8 @@ def fig_carteras(activa, acc, ctx):
             ax.text(i, p + 0.8, f"{p:.0f}%\n(n={n})", ha="center",
                     va="bottom", fontsize=8.5)
         ax.set_ylim(0, max(pct) * 1.28)
-        ax.set_ylabel("% del frente no dominado")
-        ax.set_title(CTX_NOM.get(ctx[c], ctx[c]), fontsize=11, weight="bold")
+        ax.set_ylabel(T["y"])
+        ax.set_title(nombre_ctx(ctx[c], lang), fontsize=11, weight="bold")
         ax.spines[["top", "right"]].set_visible(False)
 
         ax = axes[1, c]
@@ -101,25 +170,21 @@ def fig_carteras(activa, acc, ctx):
             gris = np.where(~fila)[0]
             ax.scatter([i] * len(gris), gris, s=70, color="#cccccc", zorder=3)
         ax.set_yticks(range(len(acc)))
-        ax.set_yticklabels([CORTO[a] for a in acc], fontsize=9)
+        ax.set_yticklabels([(CORTO if lang == "es" else CORTO_EN)[a] for a in acc],
+                           fontsize=9)
         ax.set_xticks(x); ax.set_xticklabels([])
         ax.set_ylim(-0.6, len(acc) - 0.4)
         ax.invert_yaxis()
         ax.spines[["top", "right", "bottom", "left"]].set_visible(False)
         ax.tick_params(left=False)
-    fig.suptitle("Carteras de acciones sobre el frente no dominado",
-                 fontsize=13, weight="bold")
-    # El pie se calcula, no se afirma: el pozo aparece en 358 de 359 bajo
-    # megasequía y en las 359 bajo sequía extrema, y decir "en todas" seria
-    # falso en el primer contexto.
+    fig.suptitle(T["sup"], fontsize=13, weight="bold")
+    # El pie se calcula, no se afirma: el pozo no siempre esta en el 100 %.
     frac = [100 * activa[:, c, acc.index("act_nuevo_pozo_a_5km")].mean()
             for c in range(activa.shape[1])]
-    fig.text(0.5, 0.005, "Cada columna es una COMBINACIÓN, no una acción suelta. "
-             f"El pozo está en el {min(frac):.1f}–{max(frac):.1f} % de las "
-             "políticas: es la medida sin arrepentimiento.",
+    fig.text(0.5, 0.005, T["pie"].format(a=min(frac), b=max(frac)),
              ha="center", fontsize=9, style="italic")
     fig.tight_layout(rect=[0, 0.03, 1, 0.96])
-    fig.savefig(OUT / "1_carteras.png", dpi=160); plt.close(fig)
+    fig.savefig(OUT / f"1_carteras{sufijo}.png", dpi=160); plt.close(fig)
 
 
 # ── 2. coordenadas paralelas coloreadas por cartera ──────────────────────────
@@ -225,7 +290,10 @@ def fig_paralelas_facetas(F, activa, acc, obj, ctx_i=0, n_min=10):
 
 
 # ── 3. sendas de adaptación ──────────────────────────────────────────────────
-def fig_sendas(hist, acc, ctx_i=0, n_muestra=60):
+def fig_sendas(hist, acc, ctx_i=0, n_muestra=60, ctx_nom=None, sufijo="",
+               lang="es"):
+    T = TX_SENDAS[lang]
+    nombres = CORTO if lang == "es" else CORTO_EN
     H = hist[:, ctx_i, :, :]                     # (n_pol, años, acc)
     orden = np.lexsort([H[:, :, j].sum(1) for j in range(len(acc))][::-1])
     sel = orden[np.linspace(0, len(orden) - 1, min(n_muestra, len(orden))).astype(int)]
@@ -236,25 +304,23 @@ def fig_sendas(hist, acc, ctx_i=0, n_muestra=60):
         ax.imshow(H[sel, :, j], aspect="auto", cmap=
                   matplotlib.colors.ListedColormap(["#f2f2f2", cols[j]]),
                   vmin=0, vmax=1, interpolation="nearest")
-        ax.set_title(CORTO[a], fontsize=11, color=cols[j], weight="bold")
-        ax.set_xlabel("año de decisión")
+        ax.set_title(nombres[a], fontsize=11, color=cols[j], weight="bold")
+        ax.set_xlabel(T["x"])
         ax.set_xticks([0, 10, 20, 32])
         ax.set_xticklabels([2027, 2037, 2047, 2059], fontsize=9)
         if j == 0:
-            ax.set_ylabel(f"políticas del frente (muestra de {len(sel)})")
+            ax.set_ylabel(T["y"].format(n=len(sel)))
         ax.set_yticks([])
-    fig.suptitle("Sendas de adaptación: cuándo opera cada acción",
-                 fontsize=13, weight="bold")
-    fig.text(0.5, 0.01, "Cada fila es una política. El color marca los años en que "
-             "la acción está operando: las bandas interrumpidas son apagados y "
-             "reencendidos, imposibles bajo un calendario fijo.",
-             ha="center", fontsize=9, style="italic")
+    sub = T["ctx"].format(c=ctx_nom) if ctx_nom else ""
+    fig.suptitle(T["titulo"] + sub, fontsize=13, weight="bold")
+    fig.text(0.5, 0.01, T["pie"], ha="center", fontsize=9, style="italic")
     fig.tight_layout(rect=[0, 0.05, 1, 0.95])
-    fig.savefig(OUT / "3_sendas.png", dpi=160); plt.close(fig)
+    fig.savefig(OUT / f"3_sendas{sufijo}.png", dpi=160); plt.close(fig)
 
 
 # ── 4. migración de carteras entre contextos ─────────────────────────────────
-def fig_migracion(activa, acc, ctx):
+def fig_migracion(activa, acc, ctx, lang="es", sufijo=""):
+    T = TX_CART[lang]
     if activa.shape[1] < 2:
         return
     A0, A1 = activa[:, 0, :], activa[:, 1, :]
@@ -302,19 +368,19 @@ def fig_migracion(activa, acc, ctx):
             ax.fill_between(0.45 + t * 5.1, sup, sup + h,
                             color=colores[pos[int(a)] % 10], alpha=0.30, lw=0)
             off0[int(a)] += h; off1[int(b)] += h
-    for lado, nom in ((0, CTX_NOM.get(ctx[0], ctx[0])),
-                      (1, CTX_NOM.get(ctx[1], ctx[1]))):
+    for lado, nom in ((0, nombre_ctx(ctx[0], lang)),
+                      (1, nombre_ctx(ctx[1], lang))):
         ax.text(lado * 6, -3.5, nom, ha="center", fontsize=11, weight="bold")
     ax.legend(handles=[Patch(color=colores[pos[int(o)] % 10],
-                             label=etiqueta(cart[o], acc)) for o in orden],
+                             label=etiqueta(cart[o], acc, lang)) for o in orden],
               loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2,
               fontsize=9, frameon=False)
     ax.set_xlim(-1.2, 7.2); ax.set_ylim(-6, max(acum0, acum1) + 2)
     ax.axis("off")
-    ax.set_title("Migración de carteras al endurecerse la sequía",
+    ax.set_title(T["mig"],
                  fontsize=13, weight="bold")
     fig.tight_layout()
-    fig.savefig(OUT / "4_migracion.png", dpi=160, bbox_inches="tight"); plt.close(fig)
+    fig.savefig(OUT / f"4_migracion{sufijo}.png", dpi=160, bbox_inches="tight"); plt.close(fig)
 
 
 # ── 5. robustez por cartera ──────────────────────────────────────────────────
@@ -360,9 +426,38 @@ def fig_robustez(activa, acc, idx_front):
 
 
 def main() -> int:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--npz", type=Path, default=NPZ,
+                    help="frente_decodificado*.npz o estados_disparo*.npz")
+    ap.add_argument("--contexto", default=None,
+                    help="nombre del contexto para las sendas")
+    ap.add_argument("--solo", nargs="+", default=None,
+                    help="subconjunto de figuras: carteras paralelas sendas "
+                         "migracion robustez")
+    ap.add_argument("--sufijo", default="")
+    ap.add_argument("--lang", choices=("es", "en"), default="es",
+                    help="solo aplica a la figura de sendas")
+    a = ap.parse_args()
+
     OUT.mkdir(parents=True, exist_ok=True)
-    F, hist, activa, acc, ctx, obj, idx_front = cargar()
-    print(f"frente decodificado: {len(F)} políticas, {len(ctx)} contextos")
+    F, hist, activa, acc, ctx, obj, idx_front = cargar(a.npz)
+    print(f"{a.npz.name}: {len(F)} políticas, {len(ctx)} contextos")
+
+    if a.contexto is not None:
+        ctx_i = ctx.index(a.contexto)
+    elif len(ctx) > 2 and CTX_POR_DEFECTO_NUEVO in ctx:
+        ctx_i = ctx.index(CTX_POR_DEFECTO_NUEVO)
+    else:
+        ctx_i = 0
+    quiere = (lambda n: a.solo is None or n in a.solo)
+
+    if a.solo == ["sendas"]:
+        # Las demas figuras suponen exactamente 2 contextos; con 30 no aplican.
+        nom = (CTX_NOM if a.lang == "es" else CTX_EN).get(ctx[ctx_i], ctx[ctx_i])
+        fig_sendas(hist, acc, ctx_i, ctx_nom=nom, sufijo=a.sufijo, lang=a.lang)
+        print(f"  3_sendas{a.sufijo}.png   (contexto {ctx[ctx_i]})")
+        return 0
     for c, nom in enumerate(ctx):
         A = activa[:, c, :]
         cart, cuenta = np.unique(A, axis=0, return_counts=True)

@@ -1,0 +1,57 @@
+{
+  "ventana": 104,
+  "cobertura_min": 0.5,
+  "anio0": 1989,
+  "definicion": "razon = media_movil(TOP - prof - BOTM, W) / denom",
+  "pozos": {
+    "bsat_1": {
+      "feature": "WF_DepthToWater_m__APR_Q01_Fict_JuntaTilama__Pozo1_15m",
+      "pozo": "APR_Q01_Fict_JuntaTilama__Pozo1_15m",
+      "semanas": 104,
+      "top": 481.7099914550781,
+      "botm": 425.0400085449219,
+      "espesor_total": 56.66998291015625,
+      "denom": 46.72246718546,
+      "n": 1509,
+      "b_min": 42.47571361064911,
+      "b_med": 47.333646398324234,
+      "b_max": 49.571136777217575,
+      "razon_min": 0.9091068209657286,
+      "razon_max": 1.0609700164259324,
+      "frac_relleno": 0.06451612903225812
+    },
+    "bsat_2": {
+      "feature": "WF_DepthToWater_m__DemAGRO_SHAC_Q05_fict__p_71_187_id224",
+      "pozo": "DemAGRO_SHAC_Q05_fict__p_71_187_id224",
+      "semanas": 104,
+      "top": 170.33999633789062,
+      "botm": 97.19999694824219,
+      "espesor_total": 73.13999938964844,
+      "denom": 51.880317899600264,
+      "n": 1509,
+      "b_min": 45.2688071177556,
+      "b_med": 52.03890640791072,
+      "b_max": 59.906768642939056,
+      "razon_min": 0.8725622538659192,
+      "razon_max": 1.1547109013262356,
+      "frac_relleno": 0.06451612903225812
+    },
+    "bsat_3": {
+      "feature": "WF_DepthToWater_m__DemAGRO_SHAC_Q06_fict__p_85_157_id179",
+      "pozo": "DemAGRO_SHAC_Q06_fict__p_85_157_id179",
+      "semanas": 104,
+      "top": 112.4000015258789,
+      "botm": 52.869998931884766,
+      "espesor_total": 59.53000259399414,
+      "denom": 44.55308401729537,
+      "n": 1509,
+      "b_min": 39.95260834693909,
+      "b_med": 44.660339126220116,
+      "b_max": 47.999396764315094,
+      "razon_min": 0.8967417010106328,
+      "razon_max": 1.0773529559857602,
+      "frac_relleno": 0.06451612903225812
+    }
+  },
+  "descartados": []
+}

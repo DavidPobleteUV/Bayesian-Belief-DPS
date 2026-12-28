@@ -19,6 +19,7 @@ Internamente cachea el checkpoint en CPU y reutiliza el modelo entre llamadas.
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Callable
@@ -40,6 +41,16 @@ from weap_dps.config_weap import (
 from rdm_mlp.models.lightning_module import WEAPHydroMLPLightning
 
 logger = logging.getLogger(__name__)
+
+
+def _NORM_PPF(p: float) -> float:
+    """Cuantil de la normal estandar, sin arrastrar scipy al rollout.
+
+    `_extract_state` se llama en cada decision de cada escenario de cada
+    evaluacion; importar scipy.stats ahi costaba mas que la propia cuenta.
+    """
+    from statistics import NormalDist
+    return NormalDist().inv_cdf(p)
 
 
 class MLPSurrogate:
@@ -340,6 +351,7 @@ class MLPSurrogate:
         n_years: int,
         action_col_idx: dict,
         spin_up_years: int = 0,
+        periodo_decision: int = WEEKS_PER_YEAR,
     ) -> dict:
         """
         Rollout O(T) año a año con decisiones de política adaptive (Opción B).
@@ -383,8 +395,12 @@ class MLPSurrogate:
 
         for t in range(T):
             # ── Decisión de política en cada año-boundary post spin-up ──
+            # `periodo_decision` separa la CADENCIA de decision del anio. Por
+            # omision es 52 y el rollout del DPS queda identico; el experimento
+            # del decreto de escasez decide cada 26 semanas, que es la vigencia
+            # del instrumento. `n_years` pasa a contar decisiones, no anios.
             if (t >= pre_decision_end
-                and (t - pre_decision_end) % WEEKS_PER_YEAR == 0
+                and (t - pre_decision_end) % periodo_decision == 0
                 and year_idx < n_years):
                 state = self._extract_state(
                     gw_preds[0].cpu().numpy(),
@@ -401,7 +417,7 @@ class MLPSurrogate:
                 year_idx += 1
                 # Pisar las próximas 52 semanas (o lo que reste hasta T)
                 # IMPORTANTE: normalizar el valor raw antes de inyectar en X_tensor
-                t_end = min(t + WEEKS_PER_YEAR, T)
+                t_end = min(t + periodo_decision, T)
                 for nm, idx in action_col_idx.items():
                     if nm in actions:
                         norm_val = self.normalize_x_value(float(actions[nm]), idx)
@@ -439,6 +455,141 @@ class MLPSurrogate:
             ),
             "policy_states": policy_states,
         }
+
+    @torch.no_grad()
+    def rollout_with_policy_batch(
+        self,
+        X_templates: list,
+        policy_fns: list,
+        n_years: int,
+        action_col_idx: dict,
+        spin_up_years: int = 0,
+        periodo_decision: int = WEEKS_PER_YEAR,
+    ) -> list:
+        """Los B escenarios a la vez, en un solo batch por paso de tiempo.
+
+        POR QUE EXISTE. `rollout_with_policy` llama al MLP con `x_t` de forma
+        (1, F): un batch de tamanio uno, 2392 veces por evaluacion. Con
+        matrices tan chicas el costo lo domina el despacho de PyTorch y no la
+        aritmetica, de modo que el 78% del tiempo de una evaluacion se va en
+        `forward` y el 56% en `torch._C._nn.linear` solo. Los 12 mundos se
+        recorrian ademas en un `for` secuencial.
+
+        QUE SE PUEDE Y QUE NO. El rollout es recursivo EN EL TIEMPO —los lags
+        de agua subterranea se reemplazan con predicciones propias—, asi que
+        los pasos no se pueden paralelizar. Pero los MUNDOS son independientes
+        entre si: comparten el modelo y diferen solo en su X. Corriendolos
+        juntos el numero de llamadas a `linear` baja por B con el mismo trabajo
+        aritmetico.
+
+        DEVUELVE exactamente la misma lista de dicts que daria llamar
+        `rollout_with_policy` una vez por escenario, en el mismo orden. La
+        equivalencia numerica esta verificada contra el camino original.
+
+        UNA POLITICA POR MUNDO, Y NO ES UN DETALLE. `policy_fns` es una LISTA
+        de B funciones, no una sola. La politica de crecimiento lleva estado
+        DENTRO de un rollout —la capacidad ya instalada y la decision en que se
+        comprometio la ultima campania— y lo reinicia cuando ve `year_idx == 0`.
+        Recorriendo los mundos de a uno eso funciona, porque cada rollout
+        empieza por su propio year_idx 0; intercalados, un solo objeto de
+        politica repartiria la misma capacidad entre los doce mundos. Construir
+        B politicas con los MISMOS parametros cuesta nada y es lo unico que
+        mantiene la equivalencia con el camino original.
+        """
+        B = len(X_templates)
+        if B == 0:
+            return []
+        if callable(policy_fns):
+            raise TypeError(
+                "rollout_with_policy_batch necesita UNA POLITICA POR MUNDO: "
+                "pasar una sola funcion comparte su estado interno entre los "
+                "escenarios y las acciones salen mezcladas. Construir "
+                "[_build_policy_from_params(P) for _ in range(B)].")
+        if len(policy_fns) != B:
+            raise ValueError(
+                f"{len(policy_fns)} politicas para {B} escenarios: hace falta "
+                "exactamente una por mundo.")
+        T, F = X_templates[0].shape
+        for k, Xt in enumerate(X_templates):
+            if Xt.shape != (T, F):
+                raise ValueError(
+                    f"el escenario {k} tiene forma {Xt.shape} y el primero "
+                    f"{(T, F)}: el batch exige un horizonte comun. Correr por "
+                    "el camino de a uno.")
+        device = self.device
+        n_gw, n_surf = self.n_gw, self.n_surface
+
+        pre_decision_end = WARMUP_WEEKS + spin_up_years * WEEKS_PER_YEAR
+        zero_norm = {nm: self.normalize_x_value(0.0, idx)
+                     for nm, idx in action_col_idx.items()}
+        Xs = []
+        for Xt in X_templates:
+            X = Xt.copy()
+            for nm, idx in action_col_idx.items():
+                X[:pre_decision_end, idx] = zero_norm[nm]
+            Xs.append(X)
+        X_np = np.stack(Xs, 0)                               # (B, T, F)
+        X_tensor = torch.tensor(X_np, dtype=torch.float32, device=device)
+
+        self._get_lag_triples()
+        gw_preds = torch.zeros((B, T, n_gw), device=device, dtype=torch.float32)
+        surf_preds = torch.zeros((B, T, n_surf), device=device,
+                                 dtype=torch.float32)
+
+        inner_model = self.model.model
+        hist = [[] for _ in range(B)]
+        estados = [[] for _ in range(B)]
+        year_idx = 0
+
+        for t in range(T):
+            if (t >= pre_decision_end
+                    and (t - pre_decision_end) % periodo_decision == 0
+                    and year_idx < n_years):
+                # Una sola copia a numpy para todo el batch. Hacerla dentro del
+                # bucle de mundos costaria B copias de (T, n_gw) por decision,
+                # que es justamente lo que se vino a evitar.
+                gw_np = gw_preds.cpu().numpy()
+                surf_np = surf_preds.cpu().numpy()
+                t_end = min(t + periodo_decision, T)
+                for b in range(B):
+                    state = self._extract_state(
+                        gw_np[b], surf_np[b], t_end_observed=t, x_norm=X_np[b])
+                    actions = policy_fns[b](state, year_idx)
+                    estados[b].append(state)
+                    hist[b].append(actions)
+                    for nm, idx in action_col_idx.items():
+                        if nm in actions:
+                            X_tensor[b, t:t_end, idx] = self.normalize_x_value(
+                                float(actions[nm]), idx)
+                year_idx += 1
+
+            x_t = X_tensor[:, t, :].clone()                  # (B, F)
+
+            if t >= WARMUP_WEEKS and self._lag_cols_t is not None:
+                t_lag = t - self._lag_offs_t
+                mask = (t_lag >= WARMUP_WEEKS) & (self._lag_vars_t < n_gw)
+                if mask.any():
+                    # (B, n_validos): la misma seleccion de columnas para todos
+                    # los mundos, cada uno con SUS propias predicciones.
+                    x_t[:, self._lag_cols_t[mask]] = gw_preds[
+                        :, t_lag[mask], self._lag_vars_t[mask]]
+
+            gw_t, surf_t = inner_model(x_t)
+            gw_preds[:, t, :] = gw_t
+            surf_preds[:, t, :] = surf_t
+
+        gw_out = gw_preds.cpu().numpy()
+        surf_out = surf_preds.cpu().numpy()
+        X_out = X_tensor.cpu().numpy()
+        return [{
+            "gw": gw_out[b],
+            "surface": surf_out[b],
+            "X_used": X_out[b],
+            "actions_history": np.array(
+                [[a.get(k, 0.0) for k in action_col_idx] for a in hist[b]],
+                dtype=np.float32),
+            "policy_states": estados[b],
+        } for b in range(B)]
 
     def _get_lag_triples(self) -> list[tuple[int, int, int]]:
         """
@@ -528,7 +679,13 @@ class MLPSurrogate:
 
         # ── Estado observable: pozos de monitoreo e índices de precipitación ──
         idx_gw = {n: i for i, n in enumerate(tg)}
-        self._st_pozos = [idx_gw[p] for p in POZOS_OBSERVACION if p in idx_gw]
+        # Pareado (clave, columna) y NO una lista posicional: con una lista, un
+        # pozo ausente del modelo corre la numeracion y `sgi_3` pasaria a ser el
+        # pozo 2 sin que nada avise.
+        self._st_pozos_kv = [(f"sgi_{i + 1}", idx_gw[p])
+                             for i, p in enumerate(POZOS_OBSERVACION)
+                             if p in idx_gw]
+        self._st_pozos = [j for _, j in self._st_pozos_kv]
         if not self._st_pozos:
             raise SystemExit(
                 "Ningun pozo de POZOS_OBSERVACION existe en el modelo. El estado "
@@ -557,11 +714,115 @@ class MLPSurrogate:
             logger.warning("Sin %s o sin columnas de precipitacion: el SPI "
                            "quedara en 0 y la politica sera ciega al clima.",
                            ref.name)
-        logger.info("Estado observable: %d/%d pozos de monitoreo, %d subcuencas "
-                    "de precipitacion, SPI gamma %s",
+        # ── Referencia del SGI ───────────────────────────────────────────────
+        # El SGI se estandariza contra el registro OBSERVADO 1989-2020, igual
+        # que el SPI (ver build_sgi_reference.py). Antes se usaba el z-score
+        # contra la distribucion de ENTRENAMIENTO —949 corridas con las sequias
+        # impuestas dentro—, de modo que un SGI y un SPI del mismo valor no eran
+        # percentiles de la misma cosa y la politica los comparaba como si lo
+        # fueran. DPS_SGI_REF=0 vuelve al comportamiento anterior para reproducir
+        # corridas viejas.
+        self._sgi_hist = os.environ.get("DPS_SGI_REF", "1") == "1"
+        refg = (Path(__file__).resolve().parent.parent / "data_weap"
+                / "reference" / "sgi_quantiles.json")
+        self._sgi_ref = {}
+        if self._sgi_hist and refg.exists():
+            self._sgi_ref = _json.loads(refg.read_text(encoding="utf-8"))["pozos"]
+        elif self._sgi_hist:
+            logger.warning("Sin %s: el SGI cae al z-score de entrenamiento y NO "
+                           "es comparable con el SPI. Corre "
+                           "build_sgi_reference.py.", refg.name)
+            self._sgi_hist = False
+        # Pozos sin registro observado suficiente: quedan FUERA. Dejarlos con la
+        # referencia vieja reintroduciria la mezcla de escalas que esto arregla.
+        self._sgi_sin_ref = [k for k, _ in self._st_pozos_kv
+                             if self._sgi_hist and k not in self._sgi_ref]
+        # ── SGI con VENTANA PROPIA, expuesto como `sgi_w_prom` ──────────────
+        # DPS_SGI_W_REF apunta a una referencia construida con otra ventana
+        # (`build_sgi_reference.py --ventana N`). Es ADITIVO y va en una clave
+        # DISTINTA de `sgi_prom`: ese lo leen como entrada las politicas ya
+        # entrenadas, y cambiarle la ventana les movería el dominio del estado
+        # sin reentrenarlas. Para que sirva hay que apuntar a un archivo entero
+        # y no solo cambiar N, porque los nodos de la CDF empirica son los de
+        # la media movil de ESA ventana.
+        #
+        # PARA QUE EXISTE. El SGI es el acuifero en unidades de SPI: un puntaje
+        # normal contra el registro observado. A diferencia de `bsat` —un
+        # cociente fisico en metros, cuyo umbral de 0.9365 no significa nada en
+        # otra cuenca— un umbral de SGI < -1.04 es el percentil 15 en cualquier
+        # parte. Es el candidato para una politica replicable.
+        self._sgi_w_kv = []
+        self._sgi_w_ventana = 0
+        rsgw = os.environ.get("DPS_SGI_W_REF", "")
+        if rsgw:
+            pw = Path(rsgw)
+            if not pw.exists():
+                raise SystemExit(
+                    f"DPS_SGI_W_REF apunta a {pw}, que no existe. Generalo con "
+                    "`python weap_dps/build_sgi_reference.py --ventana N "
+                    "--out <ese archivo>`.")
+            _rw = _json.loads(pw.read_text(encoding="utf-8"))
+            self._sgi_w_ventana = int(_rw.get("lookback", 0))
+            for k_, j_ in self._st_pozos_kv:
+                par = _rw["pozos"].get(k_)
+                if par is not None:
+                    self._sgi_w_kv.append((k_, j_, par))
+            if not self._sgi_w_kv:
+                raise SystemExit(
+                    f"{pw.name} no trae ninguno de los pozos del modelo "
+                    f"({[k for k, _ in self._st_pozos_kv]}): `sgi_w_prom` "
+                    "quedaria constante y el gatillo no observaria nada.")
+            logger.info("SGI con ventana propia: %d semanas, %d pozos (%s)",
+                        self._sgi_w_ventana, len(self._sgi_w_kv),
+                        ", ".join(k for k, _, _ in self._sgi_w_kv))
+        if self._sgi_sin_ref:
+            logger.warning(
+                "SGI sin registro observado y por tanto INACTIVOS (quedan en 0): "
+                "%s. No los pongas en el estado de la politica: serian una "
+                "entrada muerta.", ", ".join(self._sgi_sin_ref))
+        # ── Cociente de espesor saturado (analogo del Resuelvo 5) ───────────
+        # El SGI de arriba es una transformacion de PROBABILIDAD contra el
+        # registro observado, y la profundidad simulada queda fuera de ese
+        # registro desde el primer punto de decision: una CDF empirica no
+        # extrapola, de modo que el indice se pega en el piso (-4.75) siempre y
+        # en todos los escenarios. Un umbral sobre el se dispara en k=0 en todos
+        # los mundos y la dispersion del anio de construccion —la medida de
+        # adaptacion— sale identicamente cero.
+        #
+        # `bsat_i` es el cociente razon = media_movil(TOP - prof - BOTM, W) /
+        # promedio historico. Es adimensional (requisito de un instrumento
+        # NACIONAL) y EXTRAPOLA, de modo que sigue discriminando fuera del
+        # registro. Es ADITIVO: no toca `sgi_*`, asi que el DPS existente corre
+        # igual. DPS_BSAT=0 lo apaga.
+        self._bsat_kv = []
+        self._bsat_ventana = 104
+        # DPS_BSAT_REF permite usar una referencia con OTRA ventana. No basta
+        # con cambiar W: el `denom` de cada pozo es el promedio historico de la
+        # misma media movil, asi que una W distinta con el denom viejo deja el
+        # cociente descentrado. Por eso se cambia el ARCHIVO entero, que
+        # `build_bsat_reference.py --ventana W` genera consistente.
+        # `bsat_ratio_w208.json` existe para comparar de igual a igual contra
+        # spi_48 (208 semanas); sin la variable manda el de 104, que es el que
+        # usaron todas las corridas anteriores.
+        refb = Path(os.environ.get("DPS_BSAT_REF", "") or
+                    (Path(__file__).resolve().parent.parent / "data_weap"
+                     / "reference" / "bsat_ratio.json"))
+        if os.environ.get("DPS_BSAT", "1") == "1" and refb.exists():
+            _b = _json.loads(refb.read_text(encoding="utf-8"))
+            self._bsat_ventana = int(_b.get("ventana", 104))
+            for k_, p_ in _b["pozos"].items():
+                if p_["feature"] in idx_gw:
+                    self._bsat_kv.append((k_, idx_gw[p_["feature"]], p_))
+                else:
+                    logger.warning("bsat: %s no esta entre las salidas del "
+                                   "emulador; queda fuera.", p_["pozo"])
+        logger.info("Estado observable: %d/%d pozos de monitoreo (%d con "
+                    "referencia historica), %d subcuencas de precipitacion, "
+                    "SPI gamma %s, SGI %s",
                     len(self._st_pozos), len(POZOS_OBSERVACION),
-                    len(self._st_precip),
-                    "1989-2019" if self._spi_ref else "AUSENTE")
+                    len(self._sgi_ref), len(self._st_precip),
+                    "1989-2019" if self._spi_ref else "AUSENTE",
+                    "registro 1989-2020" if self._sgi_hist else "z-score de ENTRENAMIENTO")
         logger.info("Estado de politica: %d pueblos con unmet+demanda (%s), "
                     "%d pozos costeros, %d links de suministro",
                     len(towns), ", ".join(towns), len(self._st_zcoast),
@@ -601,6 +862,15 @@ class MLPSurrogate:
             "ap_unmet_frac": 0.0, "truck_frac": 0.0,
             "agr_unmet_idx": 0.0, "z_coastal": 0.0,
             **{f"sgi_{i}": 0.0 for i in range(1, len(POZOS_OBSERVACION) + 1)},
+            "sgi_prom": 0.0, "sgi_w_prom": 0.0,
+            # OJO con el neutro del cociente: es 1.0, no 0.0. 1.0 es "el acuifero
+            # esta en su promedio historico"; 0.0 seria "completamente desaguado"
+            # y haria DISPARAR cualquier gatillo estructural. Importa porque
+            # `dps_restringido.py --estado` lee con state.get(f, 0.0): un nombre
+            # mal escrito ahi no falla, entrega 0.0 y la politica construye la
+            # obra el primer anio creyendo el acuifero seco.
+            **{f"bsat_{i}": 1.0 for i in range(1, 4)},
+            "bsat_prom": 1.0,
             "spi_12": 0.0, "spi_24": 0.0,
         }
 
@@ -615,8 +885,61 @@ class MLPSurrogate:
         # peor. El SGI se define sobre el NIVEL (cota = terreno - profundidad),
         # donde mayor es mejor. Como la cota de terreno es constante por pozo,
         # estandarizar la cota equivale a invertir el z-score de la profundidad.
-        for k_, j_ in enumerate(getattr(self, "_st_pozos", [])):
-            st[f"sgi_{k_ + 1}"] = -float(np.nanmean(gw_recent[:, j_]))
+        # Con referencia historica (por omision) el SGI es una transformacion de
+        # PROBABILIDAD contra el registro observado, igual que el SPI: percentil
+        # empirico de la profundidad media de la ventana, llevado al cuantil
+        # normal. El signo negativo convierte profundidad en nivel, porque
+        # Phi^-1(1-p) = -Phi^-1(p).
+        _vals = []
+        for k_, j_ in getattr(self, "_st_pozos_kv", []):
+            par = self._sgi_ref.get(k_) if getattr(self, "_sgi_hist", False) else None
+            if par is None:
+                if getattr(self, "_sgi_hist", False):
+                    continue             # sin registro observado: se deja en 0
+                st[k_] = -float(np.nanmean(gw_recent[:, j_]))
+                _vals.append(st[k_])
+                continue
+            # `denormalize_y_cols` indexa internamente: se le pasa el bloque
+            # completo y la columna, no el bloque ya recortado.
+            prof = float(np.nanmean(self.denormalize_y_cols(
+                gw_recent, [j_], "gw")))
+            p = float(np.interp(prof, par["prof"], par["prob"]))
+            st[k_] = -float(_NORM_PPF(min(max(p, 1e-6), 1 - 1e-6)))
+            _vals.append(st[k_])
+        # Promedio de los pozos CON referencia, para las variantes de politica
+        # legibles de dos entradas. Se expone aqui y no se calcula fuera porque
+        # `_extract_state` es lo unico que sabe cuales quedaron activos.
+        st["sgi_prom"] = float(np.mean(_vals)) if _vals else 0.0
+        # Cociente de espesor saturado. Ventana PROPIA (104 semanas por omision,
+        # los 2 anios que pide la decision estructural) y no el `lookback` de 52
+        # del resto del estado: una inversion irreversible no debe reaccionar al
+        # ciclo interanual. Se desnormaliza porque TOP, BOTM y el denominador
+        # estan en metros y el cociente solo tiene sentido en unidades fisicas.
+        _bv = []
+        for k_, j_, par in getattr(self, "_bsat_kv", []):
+            w_ = int(par.get("semanas", self._bsat_ventana))
+            rec = gw_norm[max(0, t_end_observed - w_):t_end_observed]
+            if rec.shape[0] == 0:
+                continue
+            prof = float(np.nanmean(self.denormalize_y_cols(rec, [j_], "gw")))
+            st[k_] = (par["top"] - prof - par["botm"]) / par["denom"]
+            _bv.append(st[k_])
+        st["bsat_prom"] = float(np.mean(_bv)) if _bv else 1.0
+        # SGI con ventana propia. Mismo puntaje normal que `sgi_prom` —percentil
+        # empirico de la profundidad media de la ventana, llevado al cuantil
+        # normal, con el signo invertido para pasar de profundidad a nivel— pero
+        # sobre la ventana de DPS_SGI_W_REF en vez del `lookback` del estado.
+        # Neutro 0.0: es un indice estandarizado, no un cociente.
+        _sw = []
+        for k_, j_, par in getattr(self, "_sgi_w_kv", []):
+            w_ = int(par.get("semanas", self._sgi_w_ventana))
+            rec = gw_norm[max(0, t_end_observed - w_):t_end_observed]
+            if rec.shape[0] == 0:
+                continue
+            prof = float(np.nanmean(self.denormalize_y_cols(rec, [j_], "gw")))
+            p = float(np.interp(prof, par["prof"], par["prob"]))
+            _sw.append(-float(_NORM_PPF(min(max(p, 1e-6), 1 - 1e-6))))
+        st["sgi_w_prom"] = float(np.mean(_sw)) if _sw else 0.0
         # SPI al FINAL de la ventana, no promediado: es un indice acumulado que
         # ya integra las 52 o 104 semanas previas, de modo que promediarlo
         # equivaldria a acumular dos veces.
