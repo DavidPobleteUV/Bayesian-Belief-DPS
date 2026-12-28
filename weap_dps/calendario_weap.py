@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 from pathlib import Path
 
 import numpy as np
@@ -66,19 +67,36 @@ def generar(zarr_path: Path, salida: Path = CACHE) -> np.ndarray:
 def segundos_por_semana(n_semanas: int, desfase: int = 0) -> np.ndarray:
     """(n_semanas,) con los segundos de cada timestep, desde `desfase`.
 
-    Si el cache no existe se devuelven 604 800 s para todo y se avisa una vez: es
-    el comportamiento anterior, de modo que nada se rompe, pero los topes en
-    caudal quedan holgados en los 58 pasos de 8 dias.
+    Si el cache no existe se levanta FileNotFoundError. La version anterior
+    devolvia 604 800 s para todo con un warning, y esa degradacion silenciosa
+    costo medio dia de depuracion: dos copias del repo daban J3 y J4 distintos
+    en el cuarto decimal, con todos los demas objetivos identicos bit a bit,
+    porque a una le faltaba este archivo de 19 KB. El warning se pierde entre
+    los cientos de lineas de una busqueda y el resultado sigue pareciendo valido.
+
+    Para reproducir a proposito un resultado viejo, calculado sin el calendario,
+    hay que pedirlo de forma explicita con DPS_CALENDARIO_7DIAS=1.
     """
     global _VEC
     if _VEC is None:
         if CACHE.exists():
             _VEC = np.load(CACHE)
-        else:
-            logger.warning("Sin %s: se asumen timesteps de 7 dias. Regeneralo con "
-                           "`python weap_dps/calendario_weap.py --zarr <ruta>`.",
-                           CACHE.name)
+        elif os.environ.get("DPS_CALENDARIO_7DIAS") == "1":
+            logger.warning("DPS_CALENDARIO_7DIAS=1: se asumen timesteps de 7 dias "
+                           "en todo el horizonte. Los topes expresados en caudal "
+                           "quedan un 14 % holgados en los 58 pasos de 8 dias.")
             _VEC = np.array([])
+        else:
+            raise FileNotFoundError(
+                f"Falta el calendario de WEAP en {CACHE}. Sin el no se sabe que "
+                f"58 de los 2392 timesteps duran 8 dias y no 7, de modo que todo "
+                f"tope expresado en caudal queda un 14 % holgado en esos pasos y "
+                f"los costos y deficit salen mal sin aviso.\n"
+                f"  regeneralo:  python -I -X utf8 weap_dps/calendario_weap.py "
+                f"--zarr <ruta al zarr de entrenamiento>\n"
+                f"  o copialo de otra copia del repo (son 19 KB y esta versionado).\n"
+                f"  para reproducir a proposito un resultado viejo calculado con "
+                f"semanas de 7 dias:  DPS_CALENDARIO_7DIAS=1")
     if _VEC.size == 0:
         return np.full(n_semanas, SEC_7)
     fin = desfase + n_semanas

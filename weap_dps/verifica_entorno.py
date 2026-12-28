@@ -23,10 +23,25 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import weap_dps.config_weap as C  # noqa: E402
+from weap_dps.calendario_weap import CACHE as CAL_CACHE  # noqa: E402
 
 
 def main() -> int:
+    # El calendario se chequea aqui y no solo donde se usa, porque sin el la
+    # corrida ya no arranca: `segundos_por_semana` levanta FileNotFoundError en
+    # la primera evaluacion. Mejor que falle en el chequeo previo, con el
+    # comando para regenerarlo, que 20 minutos despues dentro de un worker.
+    if CAL_CACHE.exists():
+        import numpy as np
+        _sec = np.load(CAL_CACHE)
+        cal = "%d pasos, %d de 8 dias" % (_sec.size, int((_sec > 604800.0).sum()))
+        falta_cal = False
+    else:
+        cal = "FALTA %s" % CAL_CACHE
+        falta_cal = True
+
     filas = [
+        ("CALENDARIO", cal),
         ("MUNDOS", len(C.DPS_CLIMATE_RUNS)),
         ("CLIMASET", getattr(C, "DPS_CLIMATE_SET_NOMBRE", "") or "-"),
         ("TARIFA", "%.0f" % C.ACUERDO_TARIFA_AGRICULTOR),
@@ -41,6 +56,11 @@ def main() -> int:
     ]
     for k, v in filas:
         print("%s %s" % (k, v))
+    if falta_cal:
+        print("ERROR sin el calendario de WEAP no se puede correr. Regeneralo con "
+              "`python -I -X utf8 weap_dps/calendario_weap.py --zarr <ruta>` "
+              "o copialo de otra copia del repo.", file=sys.stderr)
+        return 1
     return 0
 
 
